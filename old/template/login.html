@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Purtainet MNSP</title>
+    <!-- CSS Dependencies -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #5a4fcf;
+            --primary-hover: #4a3ebf;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif !important;
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Abstract Background Elements */
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .circle-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(90, 79, 207, 0.15);
+            top: -100px;
+            right: -100px;
+        }
+
+        .circle-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(59, 130, 246, 0.1);
+            bottom: -50px;
+            left: -50px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .brand-logo img {
+            max-height: 55px;
+            margin-bottom: 15px;
+        }
+
+        .brand-logo h2 {
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: #1e293b;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 52px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0 18px 0 48px;
+            font-size: 1rem;
+            color: #1e293b;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(90, 79, 207, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 41px;
+            color: #94a3b8;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+
+        .form-input:focus + .input-icon {
+            color: var(--primary-color);
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 54px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 10px 15px -3px rgba(90, 79, 207, 0.3);
+        }
+
+        .login-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(90, 79, 207, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-msg {
+            background: #fef2f2;
+            color: #ef4444;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #fee2e2;
+            text-align: center;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        button.loading .btn-text { display: none; }
+        button.loading .spinner { display: block; }
+    </style>
+</head>
+
+<body>
+    <div class="bg-circle circle-1"></div>
+    <div class="bg-circle circle-2"></div>
+
+    <div class="login-card">
+        <div class="brand-logo">
+            <img src="https://purtainet.com/khaam_assets/data/master_logos/lng_449.png" alt="MNSP Logo">
+            <h2>Welcome Back</h2>
+            <p class="text-muted small">Please enter your details to sign in.</p>
+        </div>
+
+        <div id="login-error" class="error-msg">
+            <i class="fa fa-exclamation-circle mr-2"></i> Invalid username or password
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label" for="username">Username / Email</label>
+                <input type="email" id="username" class="form-input" placeholder="name@company.com" required>
+                <i class="fa fa-envelope-o input-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                <i class="fa fa-lock input-icon" style="font-size: 1.3rem;"></i>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4" style="font-size: 0.85rem;">
+                <label class="m-0 text-muted pointer">
+                    <input type="checkbox" class="mr-1"> Remember me
+                </label>
+                <a href="#" class="text-primary font-weight-bold" style="text-decoration: none;">Forgot Password?</a>
+            </div>
+
+            <button type="submit" id="loginBtn" class="login-btn">
+                <span class="btn-text">Sign In</span>
+                <div class="spinner"></div>
+            </button>
+        </form>
+
+        <div class="footer-text">
+            &copy; 2026 MN Service Providers. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        // Mock Credentials (as requested)
+        const MOCK_AUTH = {
+            "username": "antonyjeni03@gmail.com",
+            "password": "Password@123"
+        };
+
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const errorMsg = document.getElementById('login-error');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+
+            // Reset UI
+            errorMsg.style.display = 'none';
+            loginBtn.classList.add('loading');
+            loginBtn.disabled = true;
+
+            // Simulate Network Delay
+            setTimeout(() => {
+                if (usernameInput === MOCK_AUTH.username && passwordInput === MOCK_AUTH.password) {
+                    // Success! Store mock session
+                    localStorage.setItem('mnsp_auth_token', 'mock_token_12345');
+                    localStorage.setItem('mnsp_user', JSON.stringify({
+                        name: 'Antony Jeni',
+                        email: usernameInput
+                    }));
+
+                    // Redirect to Dashboard
+                    window.location.href = 'index.html?page=dashboard';
+                } else {
+                    // Failure
+                    loginBtn.classList.remove('loading');
+                    loginBtn.disabled = false;
+                    errorMsg.style.display = 'block';
+                    
+                    // Simple shake animation for error
+                    const card = document.querySelector('.login-card');
+                    card.style.animation = 'none';
+                    card.offsetHeight; // trigger reflow
+                    card.style.animation = 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both';
+                }
+            }, 1000);
+        });
+
+        // Add shake animation keyframes
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes shake {
+                10%, 90% { transform: translate3d(-1px, 0, 0); }
+                20%, 80% { transform: translate3d(2px, 0, 0); }
+                30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+                40%, 60% { transform: translate3d(4px, 0, 0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>

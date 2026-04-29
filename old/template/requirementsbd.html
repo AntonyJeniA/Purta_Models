@@ -1,0 +1,1840 @@
+<!doctype html>
+<html lang="en" ng-app="app">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Requirements BD</title>
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/slateblue.css" rel="stylesheet">
+    <link href="theme/modern-theme.css" rel="stylesheet">
+    <link rel="stylesheet" href="userguide/css/outfit.css">
+    <link rel="stylesheet" href="userguide/css/font_awesome.css">
+    <link rel="stylesheet" href="userguide/css/material_icons.css">
+    <link rel="stylesheet" href="userguide/css/ugt.css">
+
+    <script src="js/angular.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-drag-and-drop-lists/2.1.0/angular-drag-and-drop-lists.min.js"></script>
+
+<link href="css/request.css" rel="stylesheet">
+<link href="css/iziToast.css" rel="stylesheet">
+<link href="css/select.css" rel="stylesheet">
+<link href="css/selectize.default.css" rel="stylesheet">
+<script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+<script src="js/select.js"></script>
+<script src="js/izitoast.js"></script>
+<!-- <script src="<?= base_url();?>assets/js/requirements/requirement.js" testing></script> -->
+<style>
+ 
+</style>
+
+</head>
+<body>
+    <script>window.UGT_PROJECT_CODE = 'Table_Tour_01';</script>
+<script>
+    var app = angular.module('app', ['ui.bootstrap', 'ui.select', 'dndLists']);
+    app.factory('server', function () { return { upload: function () { } }; });
+    app.factory('activePage', function () { return { set: function () { } }; });
+    app.filter('trusted', ['$sce', function ($sce) {
+        return function (text) {
+            return $sce.trustAsHtml(text);
+        };
+    }]);
+</script>
+    
+
+    
+    
+
+    
+<div class="container-fluid mnsp_sub_main_container" style="background-color: #f4f5f7 !important; padding-top: 12px !important; padding-bottom: 0 !important;" ng-controller="bdrequirementCtrl" ng-click="dismissMenu($index)">
+	
+	<div class="row mnsp-bg-primary">
+            <div class="col-sm-12 col-md-12 mt-0 mnsp-tbl-view m-0 d-flex flex-column">
+                <!-- Title Row -->
+                <div class="d-flex w-100 align-items-center mb-1 mt-0 pl-1">
+                    <button class="btn btn-outline-light mr-3 d-none" style="border:none; box-shadow:none; padding:4px;" ng-click="toggleSide()" onclick="collapseDocSidebar()">
+                        <i class="fa fa-angle-left" ng-hide="canToggle"></i>
+                        <i class="fa fa-angle-right" ng-cloak ng-show="canToggle"></i>
+                    </button>
+                    <b style="font-size: 1.25rem; font-weight: 600; color: #111827;">Business Requirements </b>
+                    <span class="badge ml-2" style="background-color: #e5e7eb; color: #4b5563; border-radius: 20px; font-weight: 500; font-size: 14px; padding: 4px 10px;" ng-cloak ng-show="totalProjects"> {{totalProjects}} </span>
+                </div>
+
+                <!-- Action Row -->
+                <div class="d-flex w-100 justify-content-between align-items-center mb-0 pb-0 pt-0">
+                    <div class="d-flex align-items-center">
+                        <button  id="ugt-new-btn" class="btn btn-glass"  ng-click="openNewreqMdl()" data-toggle="title" tooltip="Create New"><i class="fa fa-plus mr-1"></i> Create New <i class="fa fa-angle-down ml-1"></i></button>
+                        <span uib-dropdown on-toggle="toggled(open)" class="p-0 pl-2" ng-click="$event.stopPropagation()" ng-cloak>
+                            <button id="ugt-filters-btn" uib-dropdown-toggle class="btn btn-outline-light" data-toggle="title" tooltip="Filters" style="padding: 8px 16px;"><i class="fa fa-bars mr-1"></i> Filters <i class="fa fa-angle-down ml-1"></i></button>
+                            <ul class="dropdown-menu p-3 filterDiv" uib-dropdown-menu aria-labelledby="simple-dropdown" ng-model="ModelData.items">
+                                <li class="pt-1"><input type="checkbox" ng-click="selectAll()" ng-model="master.selectMaster" /> Select All</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.Profile" value=""> Date</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.name" value=""> Project Name</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.key" value=""> Key</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.billing" value=""> Billing Address</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.delivery" value=""> Delivery Address</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.description" value=""> Description</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.requirements" value=""> Requirements</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.designs" value=""> Designs</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.addedby" value=""> Added By</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.percentage" value=""> % Completed</li>
+                                <li class="pt-1"><input type="checkbox" ng-model="ModelData.edit" value=""> Edit</li>
+                            </ul>
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center pr-1">
+                        <div class="mr-3">
+                            <select id="ugt-status-filter" class="form-control form-control-sm text-muted" style="background-color: #ffffff; border: 1px solid #d1d5db; border-radius: 20px; font-weight: 500; appearance: auto; width: auto; font-size: 13px; height: 35px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);" ng-model="selectedColumn">
+                              <option>Project</option>
+                              <option>Key</option>
+                              <option>Billing Address</option>
+                              <option>Delivery Address</option>
+                              <option>Description</option>
+                              <option>Requirements</option>
+                              <option>Added By</option>
+                            </select>
+                        </div>
+
+                        <!-- Search bar -->
+                        <div style="position: relative; width: 250px;">
+                            <i class="fa fa-search text-muted pointer" style="position: absolute; left: 12px; top: 10px; z-index: 10;" ng-click="searchList()"></i>
+                            <input id="ugt-global-search" type="search" placeholder="Search Projects" class="form-control" style="padding-left: 32px; box-shadow: none;" ng-model="selectedRequirement" ng-keypress="($event.charCode==13)? searchList() : return">
+                        </div>
+
+                        <!-- Toggles & Action -->
+                        <span id="ugt-display-options">
+                            <button class="btn btn-outline-light ml-3" style="padding: 6px 14px;" ng-click="showList()" data-toggle="title" tooltip="List View" ng-class="{'active': listView}"><i class="fa fa-list"></i></button>
+                            <button class="btn btn-outline-light ml-2" style="padding: 6px 14px;" ng-click="showGrid()" data-toggle="title" tooltip="Grid View" ng-class="{'active': gridView}"><i class="fa fa-th"></i></button>
+                        </span>
+                        <button id="ugt-refresh-btn" class="btn btn-outline-light ml-2" style="padding: 6px 14px;" ng-click="K_project_archive_detailloadModalList()" data-toggle="title" tooltip="Refresh"><i class="fa fa-refresh"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+	<div class="row mt-2 mb-0 w-100 mx-0">
+            <div class="col-sm-12 col-md-12 p-0 mnsp-table-wrapper-card" ng-cloak ng-show="listView">
+                <!-- Beautiful Top Pagination Header -->
+                <div class="card-header border-bottom d-flex justify-content-between align-items-center py-2 px-4" style="border-radius: 8px 8px 0 0; background-color: #ffffff !important; border-bottom: 1px solid #e5e7eb !important; border-top: none; border-left: none; border-right: none;" ng-cloak ng-show="bigTotalItems > 0">
+                    <div class="d-flex align-items-center text-muted" style="font-size: 0.85rem; font-weight: 500;">
+                        <span class="mr-2">Records:</span>
+                        <input class="form-control text-center text-muted mr-3" style="width: 55px; height: 30px; font-weight: 600; padding: 0 4px; border-radius: 6px; border: 1px solid #d1d5db; background-color: #f8f9fa;" ng-model="recordsToShow" ng-change="changeRecord()" ng-model-options="{ debounce: 500 }" type="number">
+                        <span>Showing {{ ((bigCurrentPage - 1) * recordsToShow) + 1 }} to {{ bigCurrentPage * recordsToShow > bigTotalItems ? bigTotalItems : bigCurrentPage * recordsToShow }} of {{ bigTotalItems }}</span>
+                    </div>
+                    <div class="custom-pagination-wrapper" style="box-shadow: none; border: 1px solid #e5e7eb !important;">
+                        <ul uib-pagination total-items="bigTotalItems" items-per-page="itemsPerPage"
+                            ng-model="bigCurrentPage" max-size="maxSize" class="pagination-sm m-0"
+                            ng-change="pageChanged()" boundary-link-numbers="true" previous-text="‹" next-text="›"
+                            rotate="false"></ul>
+                    </div>
+                </div>
+                <div id="table_divHt" class="text-nowrap w-100" style="overflow-y: auto;">
+		<table class="table table-striped" style="overflow-x:auto;">
+			<thead class="tableFixHead">
+				<tr class="text-center">
+                    <th style="width: 30px;">Drag</th>
+                    <th ng-cloak ng-show="!ModelData.edit">View</th>
+					<th scope="col" ng-hide="ModelData.Profile"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'updated_on'; sortReverse = !sortReverse">
+						Date
+						<span ng-show="sortType == 'updated_on' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+						<span ng-show="sortType == 'updated_on' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+						<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.updated_on" align="center">
+					</th>
+					<th scope="col" ng-hide="ModelData.name">
+						<a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'name'; sortReverse = !sortReverse">
+							Project Name
+							<span ng-show="sortType == 'name' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'name' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.name" align="center">
+						</th>
+						<th scope="col" ng-hide="ModelData.key"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'p_key'; sortReverse = !sortReverse">
+							Key
+							<span ng-show="sortType == 'p_key' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'p_key' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.p_key" align="center">
+						</th>
+						<th scope="col" ng-hide="ModelData.billing"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'billing_name'; sortReverse = !sortReverse">
+							Billing Address
+							<span ng-show="sortType == 'billing_name' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'billing_name' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.billing_name" align="center">
+						</th>
+						<th scope="col" ng-hide="ModelData.delivery"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'delivery_name'; sortReverse = !sortReverse">
+							Delivery Address
+							<span ng-show="sortType == 'delivery_name' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'delivery_name' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.delivery_name" align="center">
+						</th>
+						<th scope="col" class="width-primary" ng-hide="ModelData.description"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'details'; sortReverse = !sortReverse">
+							Description
+							<span ng-show="sortType == 'details' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'details' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.details" align="center">
+						</th>
+						<th scope="col" ng-hide="ModelData.requirements"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'req_count'; sortReverse = !sortReverse">
+							Requirements
+							<span ng-show="sortType == 'req_count' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'req_count' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.requirement" align="center">
+						</th>
+						<th scope="col" ng-hide="ModelData.addedby"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'req_count'; sortReverse = !sortReverse">
+							Added By
+							<span ng-show="sortType == 'addedby' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'addedby' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.addedby" align="center">
+						</th>
+						<th scope="col" ng-hide="ModelData.percentage"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'percentage'; sortReverse = !sortReverse">
+							Completed(%)
+							<span ng-show="sortType == 'percentage' && !sortReverse"><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
+							<span ng-show="sortType == 'percentage' && sortReverse"><i class="fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+							<input class="tableSearch form-control" type="text"  placeholder="" name="search" ng-model="search.percentage" align="center">
+						</th>
+						
+					</tr>
+				</thead>
+				<tbody dnd-list="requirementData">
+					<tr ng-repeat="item in requirementData | filter: globalSearch |  filter: search | orderBy:sortType:sortReverse" ng-class="{'table-row-light': selectedtblRow == $index}" dnd-draggable="item" dnd-moved="requirementData.splice($index, 1)" dnd-effect-allowed="move">
+                        <td style="cursor: move;"><i id="ugt-drag-handle-{{$index}}" class="fa fa-bars ml-2" style="color:#d1d5db; font-size:1.2rem;"></i></td>
+                        <td ng-click="$event.stopPropagation()" ng-cloak ng-show="!ModelData.edit">
+                            <button id="ugt-action-menu-{{$index}}" class="btn mnsp-table-options-btn btn-sm" ng-click="item.menutoggle = !item.menutoggle" tooltip-placement="right" uib-tooltip="Record Operations"><i class="fa fa-plus"></i></button>
+                            <ul class="mnsp-table-options no-points" ng-cloak ng-show="item.menutoggle">
+                                <li class="mnsp-table-options-list pointer text-success" ng-click="openNewreqMdl(item.id,item.code,item.billing_code,item.p_key); item.menutoggle = false" tooltip-placement="top" uib-tooltip="Edit">
+                                    <i class="fa fa-pencil"></i> Edit
+                                </li>
+                            </ul>
+                        </td>
+						<td ng-hide="ModelData.Profile" class="text-nowrap">{{item.updated_on}}</td>
+						<td ng-hide="ModelData.name" class="text-danger pointer text-nowrap" ng-click="requirementsPrints(item)"><b><span tooltip-placement="top" uib-tooltip="View Requirements" ng-bind-html=" item.name  | trusted"></span></b></td>
+						<td ng-hide="ModelData.key" class="text-nowrap">{{item.p_key}}</td>
+						<td ng-hide="ModelData.billing" class="text-nowrap">{{item.billing_name}}</td>
+						<td ng-hide="ModelData.delivery" class="text-nowrap">{{item.delivery_name}}</td>
+						<td ng-hide="ModelData.description">{{item.details | limitTo:70}}</td>
+						<td ng-hide="ModelData.requirements">
+							<span 
+							class="btn btn-sm btn-outline-info" tooltip-placement="top" uib-tooltip="Add Requirements" ng-click="getRequirements(item.id)"><i class="fa fa-plus edit-icon"  aria-hidden="true"></i></span> <button class="btn btn-sm mnsp-btn-primary" tooltip-placement="top" uib-tooltip="View Requirements" ng-click="requirementsPrints(item)">{{item.req_count}}</button>
+						</td>
+						<td ng-hide="ModelData.addedby" class="text-nowrap">{{item.added_by}}</td>
+						<td ng-hide="ModelData.percentage">
+                          <div class="mnsp-percentage">
+                            <h5 class="pb-1 mb-0" ng-cloak ng-show="item.total_status"><span style="border-bottom: 5px solid {{item.total_status_color}};border-radius:0%;width:{{item.total_status}}%;">{{item.total_status}} %</span></h5>
+                          </div>
+                      	</td>
+						
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			</div>
+			<div ng-cloak ng-show="gridView" id="table_divHt_grid" class="mnsp-scroll-div mt-2" style="width:100%; overflow-y: auto; overflow-x: hidden; padding-right: 5px;">
+                <div class="row">
+                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4" ng-repeat="item in requirementData | filter: globalSearch | filter: search | orderBy:sortType:sortReverse">
+                        <div class="card h-100" style="border: none; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;">
+                            <div class="card-header p-3" style="background-color: #5a4fcf; color: white; border-radius: 8px 8px 0 0; border-bottom: none;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="m-0 text-truncate font-weight-bold pointer" style="max-width: 85%; color: white !important;" title="{{item.name || '*** Not Available ***'}}" ng-click="requirementsPrints(item)"><i class="fa fa-building-o mr-2 text-white-50"></i><span ng-bind-html=" item.name  | trusted"></span></h6>
+                                    
+                                    <button class="btn btn-sm btn-outline-light" style="padding: 2px 6px; border: none;" ng-click="openNewreqMdl(item.id,item.code,item.billing_code,item.p_key)" tooltip-placement="left" uib-tooltip="Edit"><i class="fa fa-pencil"></i></button>
+                                </div>
+                            </div>
+                            <div class="card-body p-3" style="background-color: #ffffff;">
+                                <p class="card-text mb-2 text-dark font-weight-bold" ng-cloak ng-show="!ModelData.key">
+                                    <i class="fa fa-key text-muted mr-2" style="width: 14px; text-align: center;"></i>{{item.p_key || 'NULL'}}
+                                </p>
+                                <p class="card-text mb-2 text-muted text-truncate" style="font-size: 0.9em;" ng-cloak ng-show="!ModelData.description" title="{{item.details}}">
+                                    <i class="fa fa-info-circle text-muted mr-2" style="width: 14px; text-align: center;"></i>{{item.details || 'NULL'}}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-light p-3 border-top-0" style="border-radius: 0 0 8px 8px;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted" ng-cloak ng-show="!ModelData.addedby">
+                                        <i class="fa fa-user mr-1"></i>{{item.added_by}}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+				</div>
+			</div>
+			
+		</div>
+</div>
+
+		<script type="text/ng-template" id="requirementmodal.html">
+			<div class="modal-header pl-2 pr-1 pt-1 pb-1 theme-color">
+				<div class="row full-width pb-1">
+                    <div class="col-6" ng-click="maximize()">
+                        <p class="mb-0 text-light" >Requirements</p>
+                    </div>
+                    <div class="col-6 panel-header-btns pr-0">
+                        <button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="cancel()"><i class="fa fa-remove"></i></button>
+<span uib-dropdown on-toggle="toggled(open)" class="p-0 pull-right pl-1" ng-click="$event.stopPropagation()" >
+    <button uib-dropdown-toggle  class="btn btn-outline-light btn-sm pt-1 pb-1 pl-2 pr-2" data-toggle="title" tooltip="Filters">Options</button>
+    <ul class="dropdown-menu filterDiv mnsp_mdl_options" style="right:0;left:auto;width:200px;" uib-dropdown-menu aria-labelledby="simple-dropdown" >
+        <li class="p-1 mnsp-bg-hover-light pointer" ng-click="openReportBugs()"><span><i class="fa fa-comment-o"></i></span> Feedback</li>
+    </ul>
+</span>
+                        <button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="minimizebutton" style="display: none;" onclick="minimize()"><i class="fa fa-window-restore" aria-hidden="true"></i></button>
+                        <button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="maximizebutton" style="display: block;" onclick="maximize()"><i class="fa fa-window-maximize" aria-hidden="true"></i></button>
+                        <button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="refreshModal()"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+			</div>
+			<form class="" name="requirementForm">
+				<div class="modal-body" id="modal-body">
+                	<p class="mb-0 text-right text-danger">( * - mandatory )</p>
+					<div class="row mt-2">
+                    	
+						<label class="col-12 col-sm-3" for="billing_address">Billing Address <span class="text-danger pl-1"><b>*</b></span></label>
+						<div class="col-12 col-sm-9 pl-0 form-group">
+							<div ng-show="frm_app.billing_address.$error.required"
+							class="alert alert-danger"
+							ng-if="frm_app.billing_address.$touched || signupSubmitted">
+							<span class="help-block alert-danger">Billing Address Required........</span>
+						</div>
+
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<div class="input-group-text"><i class="fa fa-info" aria-hidden="true"></i></div>
+							</div>
+							<textarea rows="1"
+							class="form-control"
+							data-toggle="tooltip"
+							title=" Enter Billing Address"
+							placeholder="Enter Billing Address"
+							ng-model="selectedBillCompany"
+							ng-model-options="{ debounce: 500 }"
+							name="billing_address"
+							id="billing_address"
+							ng-class="{'is-invalid':frm_app.billing_address.$error.required &&
+							frm_app.billing_address.$touched}"
+							required
+							></textarea>
+							<div class="input-group-append">
+								<div class="input-group-text mnsp-bg-secondary" ng-click="searchBillLeaders()"><i class="fa fa-search" aria-hidden="true"></i></div>
+							</div>
+						</div>
+						<div class="suggestion-div" ng-show="showBillSuggestions">
+							<p class="mb-1 pl-2 pr-2 pt-1 pb-1 mnsp-bg-secondary">Suggestions</p>
+							<ul class="no-points p-0">
+								<li class="pt-1 pb-1 pl-2 pr-2 mnsp-bg-hover-light pointer mnsp-text-primary" ng-repeat="item in ledgerBilList" ng-click="selectBillingLedger(item)">{{item.Name}}</li>
+							</ul>
+						</div>
+					</div>
+
+
+					<label class="col-12 col-sm-3" for="company">Delivery Address <span class="text-danger pl-1"><b>*</b></span></label>
+					<div class="col-12 col-sm-9 pl-0 form-group">
+						<div ng-show="frm_app.delivery_address.$error.required"
+						class="alert alert-danger"
+
+						ng-if="frm_app.delivery_address.$touched || signupSubmitted">
+						<span class="help-block alert-danger">Delivery Address Required........</span>
+					</div>
+
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<div class="input-group-text"><i class="fa fa-info" aria-hidden="true"></i></div>
+						</div>
+						<textarea rows="1"
+						class="form-control"
+						data-toggle="tooltip"
+						title=" Enter Delivery Address"
+						placeholder="Enter Delivery Address"
+						ng-model="selectedDelCompany"
+						ng-model-options="{ debounce: 500 }"
+						name="delivery_address"
+						id="delivery_address"
+						ng-class="{'is-invalid':frm_app.delivery_address.$error.required &&
+						frm_app.delivery_address.$touched}"
+						required
+						></textarea>
+						<div class="input-group-append">
+							<div class="input-group-text mnsp-bg-secondary" ng-click="searchDelLeaders()"><i class="fa fa-search" aria-hidden="true"></i></div>
+						</div>
+					</div>
+					<div class="suggestion-div" ng-show="showDelSuggestions">
+						<p class="mb-1 pl-2 pr-2 pt-1 pb-1 mnsp-bg-secondary">Suggestions</p>
+						<ul class="no-points p-0">
+							<li class="pt-1 pb-1 pl-2 pr-2 mnsp-bg-hover-light pointer mnsp-text-primary" ng-repeat="item in ledgerDelList" ng-click="selectDeliveryLedger(item)">{{item.Name}}</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="col-sm-6">
+					<label>Project Name <span class="text-danger pl-1"><b>*</b></span></label>
+					<input class="form-control font-sizes" ng-model="requirement.projectname" placeholder="Example : Khaam" required>
+				</div>
+				<div class="col-sm-6">
+					<label>Project Key <span class="text-danger pl-1"><b>*</b></span></label>
+					<input class="form-control font-sizes" ng-model="requirement.key" placeholder="Example : Khaam" required>
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-12">
+					<label>Details about the Project</label>
+					<textarea class="form-control font-sizes" ng-model="requirement.description" rows="4" placeholder="Example : To maintain Business Requirements, Employee Management etc.." required></textarea>
+				</div>
+			</div>
+
+			<div class="" ng-hide="hideRequirement">
+				<input type="button" class="btn btn-secondary font-sizes mt-2" ng-click="addRequirement()" value="Add Requirements">
+				<label class="text-info"><i style="font-size:16px" class="fa fa-arrow-circle-left"></i> Click this to add One or More Requirements</label>
+				<div class="row">
+					<div class="col-sm-12">
+						<ul class="model-list pl-0 req-list">
+							<li class="list-model" ng-repeat="item in requirements track by $index">
+								<textarea class="form-control font-sizes mt-2" placeholder="Example : Business Management" type="text" rows="2" ng-model="item.name" required/></textarea>
+							</li>
+						</ul>
+					</div>
+				</div>
+				<div class="row mt-2">
+					<div class="col-sm-6 col-md-4" ng-repeat="item in attachemnts">
+						<a class="font-icons req-attachment p-2 mt-2" href="<?= base_url();?>{{item.url}}"><span class=""><i class="fa fa-paperclip" aria-hidden="true"></i></span> {{item.file_name}} </a><span class="attach-icons" ng-click="removeAttachment(item.id)"><i class="fa fa-trash" aria-hidden="true"></i></span>
+					</div>
+				</div>
+			</div>
+
+			<div class="row mt-2" ng-hide="hideRequirement">
+				<div class="col-sm-12">
+					<lable for="tag">Select intimation to <span class="text-danger pl-1"><b>*</b></span></label>
+						<ui-select multiple tagging tagging-label="false" name="tag" class="mt-2 font-sizes" ng-model="requirement.selectedIntimation" theme="selectize" sortable="true" close-on-select="true">
+							<ui-select-match placeholder="Select Users">{{$item.name}}</ui-select-match>
+							<ui-select-choices repeat="item in Users | filter: $select.search">
+								{{item.name}}
+							</ui-select-choices>
+						</ui-select>
+					</div>
+				</div>
+		</div>
+        
+		</div>
+
+		<div class="modal-footer pt-2 pb-2 theme-color">
+			<button class="btn btn-outline-light pull-right font-sizes" ng-disabled="requirementForm.$error.required || disableBtn" ng-click="sendRequirement()"><i class="fa fa-spinner fa-spin" ng-show="showspinner"></i> Save</button>
+
+			<button class="btn btn-outline-light btn-sm pull-right font-sizes" ng-click="cancel()"><i class="fa fa-spinner fa-spin" ng-show="showspinnerCancel"></i> Cancel</button>
+		</div>
+	</form>
+</script>
+
+<script type="text/ng-template" id="requirementsview.html">
+	<div class="modal-header pl-2 pr-1 pt-1 pb-1 theme-color">
+		<div class="row full-width pb-1">
+			<div class="col-6" ng-click="maximize()">
+				<p class="mb-0 text-light" >Requirements View</p>
+			</div>
+			<div class="col-6 panel-header-btns pr-0">
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="cancel()"><i class="fa fa-remove"></i></button>
+<span uib-dropdown on-toggle="toggled(open)" class="p-0 pull-right pl-1" ng-click="$event.stopPropagation()" >
+    <button uib-dropdown-toggle  class="btn btn-outline-light btn-sm pt-1 pb-1 pl-2 pr-2" data-toggle="title" tooltip="Filters">Options</button>
+    <ul class="dropdown-menu filterDiv mnsp_mdl_options" style="right:0;left:auto;width:200px;" uib-dropdown-menu aria-labelledby="simple-dropdown" >
+        <li class="p-1 mnsp-bg-hover-light pointer" ng-click="openReportBugs()"><span><i class="fa fa-comment-o"></i></span> Feedback</li>
+    </ul>
+</span>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="minimizebutton" style="display: none;" onclick="minimize()"><i class="fa fa-window-restore" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="maximizebutton" style="display: block;" onclick="maximize()"><i class="fa fa-window-maximize" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="refreshModal()"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+			</div>
+		</div>
+	</div>
+	<form class="" name="requirementsForm">
+		<div class="modal-body" id="modal-body">
+			<div class="">
+				<input type="button" class="btn btn-secondary font-sizes mt-2" ng-click="addRequirement()" value="Add Requirements">
+				<div class="row">
+					<div class="col-sm-12">
+						<ul class="model-list pl-0 req-list">
+							<label>Requirements of Project</label>
+							<li class="list-model" ng-repeat="item in requirements track by $index">
+								<textarea class="form-control font-sizes mt-2" placeholder="Example : Employee Management" type="text" rows="2" ng-model="item.name" required/>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-12">
+					<label for="tag">Select intimation to</label>
+					<ui-select multiple tagging tagging-label="false" name="tag" class="mt-2 font-sizes" ng-model="newrequirement.selectedIntimation" theme="selectize" sortable="true" close-on-select="true">
+						<ui-select-match placeholder="Select Users">{{$item.name}}</ui-select-match>
+						<ui-select-choices repeat="item in Users | filter: $select.search">
+							{{item.name}}
+						</ui-select-choices>
+					</ui-select>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer pt-2 pb-2 theme-color">
+			<button class="btn btn-outline-light pull-right font-sizes" ng-disabled="disableBtn" ng-click="addReq()"><i class="fa fa-spinner fa-spin" ng-show="showspinner"></i> Update</button>
+
+			<button class="btn btn-outline-light btn-sm pull-right font-sizes" ng-click="cancel()"><i class="fa fa-spinner fa-spin" ng-show="showspinnerCancel"></i> Cancel</button>
+		</div>
+	</form>
+</script>
+
+<script type="text/ng-template" id="requirementsupdate.html">
+	<div class="modal-header pl-2 pr-1 pt-1 pb-1 theme-color">
+        <div class="row full-width pb-1">
+			<div class="col-6" ng-click="maximize()">
+				<p class="mb-0 text-light" >Requirements</p>
+			</div>
+			<div class="col-6 panel-header-btns pr-0">
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="cancel()"><i class="fa fa-remove"></i></button>
+<span uib-dropdown on-toggle="toggled(open)" class="p-0 pull-right pl-1" ng-click="$event.stopPropagation()" >
+    <button uib-dropdown-toggle  class="btn btn-outline-light btn-sm pt-1 pb-1 pl-2 pr-2" data-toggle="title" tooltip="Filters">Options</button>
+    <ul class="dropdown-menu filterDiv mnsp_mdl_options" style="right:0;left:auto;width:200px;" uib-dropdown-menu aria-labelledby="simple-dropdown" >
+        <li class="p-1 mnsp-bg-hover-light pointer" ng-click="openReportBugs()"><span><i class="fa fa-comment-o"></i></span> Feedback</li>
+    </ul>
+</span>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="minimizebutton" style="display: none;" onclick="minimize()"><i class="fa fa-window-restore" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="maximizebutton" style="display: block;" onclick="maximize()"><i class="fa fa-window-maximize" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="refreshModal()"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+                <button ng-if="is_access == 'Delete'" class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="deleteReq()" ><i class="fa fa-trash"></i></button>
+			</div>
+		</div>
+	</div>
+	<form class="" name="requirementsForm">
+		<div class="modal-body" id="modal-body">
+			<label class="text-info">Requirement of Projet</label>
+			<textarea class="form-control font-sizes" rows="2" placeholder="Enter Requirement" type="text" ng-model="updateRequirement.name" required/></textarea>
+
+			<label  class="text-info">Sample images of requirement</label>
+			<input class="hymncreate-content profile-upload ml-3 mt-2" multiple name="upls[]" ng-model="files" id="fileInput" type="file" file-input="files" >        
+		</div>
+		<div class="modal-footer pt-2 pb-2 theme-color">
+			<button class="btn btn-outline-light pull-right font-sizes" ng-disabled="disableBtn" ng-click="updateReq()"><i class="fa fa-spinner fa-spin" ng-show="showspinner"></i> Update</button>
+
+			<button class="btn btn-outline-light btn-sm pull-right font-sizes" ng-click="cancel()"><i class="fa fa-spinner fa-spin" ng-show="showspinnerCancel"></i> Cancel</button>
+		</div>
+	</form>
+</script>
+
+<script type="text/ng-template" id="requirementsPrint.html">
+	<div class="modal-header pl-2 pr-1 pt-1 pb-1 theme-color">
+		<div class="row full-width pb-1">
+			<div class="col-6" ng-click="maximize()">
+				<p class="mb-0 text-light" >Reqquirement Fullview</p>
+			</div>
+			<div class="col-6 panel-header-btns pr-0">
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="cancel()"><i class="fa fa-remove"></i></button>
+<span uib-dropdown on-toggle="toggled(open)" class="p-0 pull-right pl-1" ng-click="$event.stopPropagation()" >
+    <button uib-dropdown-toggle  class="btn btn-outline-light btn-sm pt-1 pb-1 pl-2 pr-2" data-toggle="title" tooltip="Filters">Options</button>
+    <ul class="dropdown-menu filterDiv mnsp_mdl_options" style="right:0;left:auto;width:200px;" uib-dropdown-menu aria-labelledby="simple-dropdown" >
+        <li class="p-1 mnsp-bg-hover-light pointer" ng-click="openReportBugs()"><span><i class="fa fa-comment-o"></i></span> Feedback</li>
+    </ul>
+</span>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="minimizebutton" style="display: none;" onclick="minimize()"><i class="fa fa-window-restore" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="maximizebutton" style="display: block;" onclick="maximize()"><i class="fa fa-window-maximize" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="refreshModal()"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+			</div>
+		</div>
+	</div>
+	<div class="modal-body" id="modal-body" style="height:610px;overflow-y:scroll;">
+		<div id="printSectionId">
+			<h5 class="text-center">Project Requirements</h5>
+			<div class="mainbody">
+				<div class="documentation">
+					<p class="pl-4"><b>Name of the Project : <span ng-bind-html=" reqData.name  | trusted"></span></b></p>
+					<p class="pl-4"><b>Proposed Key Word : {{reqData.p_key}}</b></p>
+					<p class="pl-4"><b>Details of Project : <span ng-bind-html=" reqData.details  | trusted"></span></b></p>
+				</div>
+
+				<div class="requirement-body">
+					<table class="table table-bordered requirement-table">
+						<thead>
+							<tr class="requirement-print-head">
+								<th>Sl No</th>
+								<th>Particulers</th>
+								<th>Images</th>
+							</tr>
+						</thead>
+						<tbody >
+							<tr ng-repeat="requirement in reqData.reqs">
+								<td>{{$index+1}}</td>
+								<td><span ng-bind-html=" requirement.requirement  | trusted"></span><span class="btn btn-sm mnsp-btn-primary pull-right"  ng-click="updateRequirements(requirement.id,requirement.requirement)"><i class="fa fa-pencil"></i></span></td>
+								<td class="screenshots text-center">
+                                	<span class="btn btn-sm mnsp-btn-outline-primary" tooltip-placement="top" uib-tooltip="Add UI Designs" ng-click="uploadDesigns(requirement.id,reqData.id)"><i class="fa fa-plus edit-icon"  aria-hidden="true"></i></span>
+                                    <span class="btn btn-sm btn-outline-info ml-2" tooltip-placement="top" uib-tooltip="View UI Designs" ng-click="viewDesigns(reqData.id)"><i class="fa fa-eye"></i> <span class="text-danger" ng-if="reqData.design_count != '0'"><b>{{reqData.design_count}}</b></span></span>
+									<ul class="list-inline no-points">
+										<li ng-repeat="image in requirement.imagepath">
+											<img ng-if="image" ng-click="viewImg(image)" ng-src="<?= base_url();?>{{image}}" alt="project requirement" width="250" height="150">
+											<h4  ng-if="image == undefined">N/A</h4>
+										</li>
+									</ul>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+		<div class="lightbox-target" ng-if="showOverlay == true">
+			<button class="btn btn-sm btn-light pull-right" ng-click="close()">X</button>
+			<img class="img-fluid" ng-src="<?= base_url();?>{{ImgPath}}" alt="Business requirement image" />
+		</div>
+	</div>
+	<div class="modal-footer pt-2 pb-2 theme-color">
+		<button class="btn btn-outline-light btn-sm pull-right font-sizes" ng-click="cancel()"><i class="fa fa-spinner fa-spin" ng-show="showspinnerCancel"></i> Cancel</button>
+	</div>
+</script>
+
+<script type="text/ng-template" id="uploadDesigns.html">
+	<div class="modal-header pl-2 pr-1 pt-1 pb-1 theme-color">
+		<div class="row full-width pb-1">
+			<div class="col-6" ng-click="maximize()">
+				<p class="mb-0 text-light" >Requirement Designs Upload</p>
+			</div>
+			<div class="col-6 panel-header-btns pr-0">
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="cancel()"><i class="fa fa-remove"></i></button>
+<span uib-dropdown on-toggle="toggled(open)" class="p-0 pull-right pl-1" ng-click="$event.stopPropagation()" >
+    <button uib-dropdown-toggle  class="btn btn-outline-light btn-sm pt-1 pb-1 pl-2 pr-2" data-toggle="title" tooltip="Filters">Options</button>
+    <ul class="dropdown-menu filterDiv mnsp_mdl_options" style="right:0;left:auto;width:200px;" uib-dropdown-menu aria-labelledby="simple-dropdown" >
+        <li class="p-1 mnsp-bg-hover-light pointer" ng-click="openReportBugs()"><span><i class="fa fa-comment-o"></i></span> Feedback</li>
+    </ul>
+</span>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="minimizebutton" style="display: none;" onclick="minimize()"><i class="fa fa-window-restore" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" id="maximizebutton" style="display: block;" onclick="maximize()"><i class="fa fa-window-maximize" aria-hidden="true"></i></button>
+				<button class="btn btn-sm btn-outline-light pt-1 pb-1 pl-2 pr-2 pull-right" ng-click="refreshModal()"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+			</div>
+		</div>
+	</div>
+	<form class="" name="requirementsForm" enctype="multipart/form-data">
+		<div class="modal-body" id="modal-body">
+
+			<!-- <div class="form-group">
+				<div ng-show="requirementsForm.requirement.$error.required" class="alert alert-danger" ng-if="requirementsForm.requirement.$touched || signupSubmitted">
+					<span class="help-block alert-danger">Requirement Required........</span>
+				</div>
+				<label for="requirementsForm.requirement">Select requirement</label>
+				<ui-select class="font-sizes" ng-model="uploadDesign.selectedRequirement" theme="selectize" sortable="true" close-on-select="true" required>
+					<ui-select-match placeholder="Select requirement">{{$select.selected.requirement}}</ui-select-match>
+					<ui-select-choices repeat="item in Requirement | filter: $select.search">
+						{{item.requirement}}
+					</ui-select-choices>
+				</ui-select>
+			</div> -->
+			<div class="form-group">
+				<div ng-show="requirementsForm.requirement.$error.required" class="alert alert-danger" ng-if="requirementsForm.requirement.$touched || signupSubmitted">
+					<span class="help-block alert-danger">Version Required........</span>
+				</div>
+				<label for="requirementsForm.requirement">Select version</label>
+				<ui-select class="font-sizes" ng-model="uploadDesign.selectedVersion" theme="selectize" sortable="true" close-on-select="true" required>
+					<ui-select-match placeholder="Select requirement">{{$select.selected.name}}</ui-select-match>
+					<ui-select-choices repeat="item in Version | filter: $select.search">
+						{{item.name}}
+					</ui-select-choices>
+				</ui-select>
+			</div>
+			<div class="row mt-2">
+				<div class="col-sm-12">
+					<label for="description">Description</label>
+					<textarea class="form-control font-sizes" name="description" ng-model="description" rows="4" placeholder="Example : This designs are for the Requirement" required></textarea>
+				</div>
+			</div>
+			<input class="ml-3 mt-2" multiple name="upls[]" ng-model="files" id="fileInput" type="file" file-input="files" required>        
+
+		</div>
+		<div class="modal-footer pt-2 pb-2 theme-color">
+			<button class="btn btn-outline-light pull-right font-sizes" ng-disabled="requirementsForm.$error.required || disableBtn" ng-click="uploadSampleDesigns()"><i class="fa fa-spinner fa-spin" ng-show="showspinner"></i> Update</button>
+
+			<button class="btn btn-outline-light btn-sm pull-right font-sizes" ng-click="cancel()"><i class="fa fa-spinner fa-spin" ng-show="showspinnerCancel"></i> Cancel</button>
+		</div>
+	</form>
+</script>
+
+<script type="text/ng-template" id="viewDesigns.html">
+	<div class="modal-header pl-2 pr-1 pt-1 pb-1 theme-color">
+		<div class="row pl-4 header-div">
+			<p class="mb-0 pt-2 pb-2">Busines Requirement Design</p>
+			<button type="button" class="close text-light" ng-click="cancel()" data-dismiss="modal">&times;</button>
+		</div>
+	</div>
+	<div class="modal-body" id="Requirement_Body">
+		<div class="row" ng-repeat="item in Uidesigns">
+			<div class="col-lg-2">
+				<p>Description : </p>
+				<p>{{item.description}}</p>
+			</div>
+			<div class="col-lg-10">
+				<ul  class="list-inline">
+					<li class="list-inline-item" ng-repeat="image in item.attachment">
+						<div class="version"><a>
+							<img ng-src="<?= base_url();?>{{image.path}}" class="version-images pointer" ng-model="imagesource" alt="image" ng-click="viewImg(image.path)"/></a>
+							<span><b>Ver:</b>{{item.version_name}}</span>
+							<span class="btn btn-sm btn-outline-warning"><a class="text-dark" href="<?= base_url();?>{{image.path}}" download><i class="fa fa-download" aria-hidden="true"></i></a></span>
+							<span class="btn btn-sm btn-outline-success" ng-hide="image.status_approval =='1'" ng-click="approve(image.id,1)"><i class="fa fa-check" aria-hidden="true"></i></span>
+							<span class="btn btn-sm btn-outline-danger" ng-hide="image.status_approval =='0'" ng-click="approve(image.id,0)"><i class="fa fa-times" aria-hidden="true"></i></span>
+						</div>
+					</li>
+				</ul>
+			</div>
+		</div>
+		<div class="version-target" ng-if="showOverlay == true">
+			<button class="btn btn-sm btn-outline-light pull-right" ng-click="close()">X</button>
+			<img class="img-fluid" ng-src="<?= base_url();?>{{ImgPath}}"/>
+		</div>
+	</div>
+	<div class="modal-footer pt-2 pb-2 theme-color">
+		<button class="btn btn-outline-light btn-sm pull-right font-sizes" ng-click="cancel()"><i class="fa fa-spinner fa-spin" ng-show="showspinnerCancel"></i> Cancel</button>
+	</div>
+</script>
+
+<script src="MockData/js/requirementsbd.js"></script>
+<script>
+	app.controller("bdrequirementCtrl",function($scope,$http,activePage,$uibModal,server,$rootScope){
+		activePage.set('requirements');
+
+		$rootScope.processItem = "business";
+
+		$scope.master = [
+		{
+			'selectMaster': false
+		}];
+		$scope.ModelData = {};
+		$scope.selectAll = function(){
+			if ($scope.master.selectMaster) {
+				$scope.ModelData.Profile = false;
+				$scope.ModelData.name = false;
+				$scope.ModelData.key = false;
+				$scope.billing = false;
+				$scope.delivery = false;
+				$scope.ModelData.description = false;
+				$scope.ModelData.requirements = false;
+				$scope.ModelData.designs = false;
+				$scope.ModelData.addedby = false;
+				$scope.ModelData.percentage = false;
+				$scope.ModelData.edit = false;
+
+			} else {
+				$scope.ModelData.Profile = true;
+				$scope.ModelData.name = true;
+				$scope.ModelData.key = true;
+				$scope.billing = true;
+				$scope.delivery = true;
+				$scope.ModelData.description = true;
+				$scope.ModelData.requirements = true;
+				$scope.ModelData.designs = true;
+				$scope.ModelData.addedby = true;
+				$scope.ModelData.percentage = true;
+				$scope.ModelData.edit = true;
+			}
+		}
+
+		$scope.listView = true;
+		$scope.gridView = false;
+
+        $scope.setScrollHeights = function() {
+            setTimeout(function() {
+                var windowHeight = window.innerHeight;
+                var tableDiv = document.getElementById('table_divHt');
+                var gridDiv = document.getElementById('table_divHt_grid');
+                var offset = 140; // Default offset
+
+                if (tableDiv && $scope.listView) {
+                    var rect = tableDiv.getBoundingClientRect();
+                    var newHeight = windowHeight - rect.top - 20; // 20px bottom padding
+                    tableDiv.style.height = newHeight + 'px';
+                }
+                
+                if (gridDiv && $scope.gridView) {
+                    var rect = gridDiv.getBoundingClientRect();
+                    var newHeight = windowHeight - rect.top - 20;
+                    gridDiv.style.height = newHeight + 'px';
+                }
+            }, 100);
+        };
+
+        // Call on layout changes
+        window.addEventListener('resize', $scope.setScrollHeights);
+        $scope.$watch('listView', function() { $scope.setScrollHeights(); });
+        $scope.$watch('requirementData', function() { $scope.setScrollHeights(); });
+
+
+		$scope.showList = function()
+		{
+			$scope.listView = true;
+			$scope.gridView = false;
+		}
+
+		$scope.showGrid = function()
+		{
+			$scope.gridView = true;
+			$scope.listView = false;
+		}
+      	
+      	$scope.selectedRequirement = "";
+      	$scope.selectedColumn = "";
+	
+		if(typeof Details !== "undefined" && Details.is_access)
+		{
+			$scope.is_access = Details.is_access;
+		}
+      
+		$scope.loadReqList = function(data)
+		{
+			$rootScope.ShowLoader = true;
+			setTimeout(function() {
+				$scope.$apply(function() {
+                    var response = { data: mockRequirementsData };
+					if(response.data.success === true)
+					{
+						if(response.data.content.Result == true)
+						{
+							$rootScope.ShowLoader = false;
+							$scope.requirementData = response.data.content.Data.list;
+							$scope.totalProjects = response.data.content.rec_count;
+							$scope.bigTotalItems = $scope.totalProjects;
+							if($scope.requirementData)
+							{
+								if($scope.requirementData.length >= 5)
+								{
+									$scope.showPagination = true;
+								}
+							}
+						}
+						else
+						{
+							$rootScope.ShowLoader = false;
+							notify(false,response.data.content.Message);
+						}
+					}
+					else
+					{
+						$rootScope.ShowLoader = false;
+						//notify(false,"Failed to load");
+					}
+				});
+			}, 100);
+		}
+
+		$scope.recordsToShow = 5;
+		$scope.itemsPerPage = 5;
+		$scope.maxSize = 5;
+		$scope.bigCurrentPage = 1;
+      
+      	$scope.sr = 0;
+        $scope.er = $scope.recordsToShow;
+        $scope.par = {
+            starting_record : $scope.sr, 
+            no_of_records : $scope.er,
+            key : $scope.selectedRequirement,
+            column : $scope.selectedColumn
+        };
+        $scope.loadReqList($scope.par);
+      
+      	$scope.K_project_archive_detailloadModalList = function()
+        {
+        	$scope.sr = 0;
+            $scope.er = $scope.recordsToShow;
+            $scope.par = {
+                starting_record : $scope.sr, 
+                no_of_records : $scope.er,
+                key : $scope.selectedRequirement,
+                column : $scope.selectedColumn
+            };
+            $scope.loadReqList($scope.par);
+        }
+      
+      	$scope.searchProjects = function()
+        {
+        	//dummy function
+        }
+      
+      	$scope.loadDefaultList = function()
+        {
+        	//dummy function
+        }
+
+		$scope.changeRecord = function(){
+			$scope.sr = 0;
+			$scope.er = $scope.recordsToShow;
+			$scope.itemsPerPage = $scope.recordsToShow;
+			$scope.par = {
+				starting_record : $scope.sr, 
+                no_of_records : $scope.er,
+                key : $scope.selectedRequirement,
+                column : $scope.selectedColumn
+			};
+			$scope.loadReqList($scope.par);
+		}
+      
+      	$scope.searchList = function()
+        {
+          	$scope.sr = 0;
+			$scope.er = $scope.recordsToShow;
+			$scope.itemsPerPage = $scope.recordsToShow;
+			$scope.par = {
+				starting_record : $scope.sr, 
+                no_of_records : $scope.er,
+                key : $scope.selectedRequirement,
+                column : $scope.selectedColumn
+			};
+			$scope.loadReqList($scope.par);
+        }
+		$scope.pageChanged = function() {
+			if($scope.bigCurrentPage > 1)
+			{
+				$scope.sr = ($scope.bigCurrentPage * $scope.er) - $scope.er;
+				$scope.er = $scope.er;
+				$scope.par = {
+					starting_record : $scope.sr, 
+                    no_of_records : $scope.er,
+                    key : $scope.selectedRequirement,
+                    column : $scope.selectedColumn
+				};
+				$scope.loadReqList($scope.par);
+			}
+			else if($scope.bigCurrentPage === 1)
+			{
+				$scope.sr = 0;
+				$scope.er = $scope.recordsToShow;
+				$scope.par = {
+					starting_record : $scope.sr, 
+                    no_of_records : $scope.er,
+                    key : $scope.selectedRequirement,
+                    column : $scope.selectedColumn
+				};
+				$scope.loadReqList($scope.par);
+			} 
+			else
+			{
+				$scope.sr = $scope.sr - $scope.er;
+				$scope.er = $scope.recordsToShow;
+				$scope.par = {
+					starting_record : $scope.sr, 
+                    no_of_records : $scope.er,
+                    key : $scope.selectedRequirement,
+                    column : $scope.selectedColumn
+				};
+				$scope.loadReqList($scope.par);
+			}
+		};
+
+		$scope.newRequirement = function(id,code,bcode,prokey) 
+		{
+			$uibModal.open({
+				templateUrl: "requirementmodal.html",
+				controller: "requirementmodalCtrl",
+				backdrop: 'static',
+				scope: $scope,
+				size:'lg',
+				resolve:{
+					items: function() {
+						return {
+							rId: id,
+                          	code : code,
+                            bcode : bcode,
+                          	prokey : prokey
+						};
+					}
+				}
+			}).result.catch(function(res) {
+				if (!(res === 'cancel' || res === 'escape key press')) {
+				}
+			});
+		}
+
+		$scope.getRequirements = function(id) 
+		{
+			$uibModal.open({
+				templateUrl: "requirementsview.html",
+				controller: "requirementviewCtrl",
+				backdrop: 'static',
+				scope: $scope,
+				size:'md',
+				resolve:{
+					items: function() {
+						return {
+							pId: id
+						};
+					}
+				}
+			}).result.catch(function(res) {
+				if (!(res === 'cancel' || res === 'escape key press')) {
+				}
+			});
+		}
+		$scope.updateRequirements = function(id,rName) 
+		{
+			$uibModal.open({
+				templateUrl: "requirementsupdate.html",
+				controller: "requirementupdateCtrl",
+				backdrop: 'static',
+				scope: $scope,
+				size:'md',
+				resolve:{
+					items: function() {
+						return {
+							reqId: id,
+							reqName : rName
+						};
+					}
+				}
+			}).result.catch(function(res) {
+				if (!(res === 'cancel' || res === 'escape key press')) {
+				}
+			});
+		}
+
+		$scope.requirementsPrints = function(item) 
+		{
+			$uibModal.open({
+				templateUrl: "requirementsPrint.html",
+				controller: "requirementsPrintCtrl",
+				backdrop: 'static',
+				windowClass: 'app-modal-window',
+				scope: $scope,
+				size:'lg',
+				resolve:{
+					items: function() {
+						return {
+							item : item
+						};
+					}
+				}
+			}).result.catch(function(res) {
+				if (!(res === 'cancel' || res === 'escape key press')) {
+				}
+			});
+		}
+
+		$scope.uploadDesigns = function(id,requirement)
+		{
+			$uibModal.open({
+				templateUrl: "uploadDesigns.html",
+				controller: "uploadDesignsCtrl",
+				backdrop: 'static',
+				scope: $scope,
+				size:'md',
+				resolve:{
+					items: function() {
+						return {
+							id : id,
+							requirement : requirement
+						};
+					}
+				}
+			}).result.catch(function(res) {
+				if (!(res === 'cancel' || res === 'escape key press')) {
+				}
+			});
+		}
+
+
+		$scope.viewDesigns = function(id)
+		{
+			$uibModal.open({
+				templateUrl: "viewDesigns.html",
+				controller: "viewDesignsCtrl",
+				backdrop: 'static',
+				windowClass: 'app-modal-window',
+				scope: $scope,
+				size:'lg',
+				resolve:{
+					items: function() {
+						return {
+							id : id
+						};
+					}
+				}
+			}).result.catch(function(res) {
+				if (!(res === 'cancel' || res === 'escape key press')) {
+				}
+			});
+		}
+      
+      	$scope.openNewreqMdl = function(id,code)
+        {
+          	$scope.isDisabled = true;
+        	$uibModal.open({
+                templateUrl: "archiveProject.html",
+                controller: "archiveProjectMdlCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard: false,
+                size:'md',
+                resolve:{
+                    items: function() {
+                        return {
+                          id : id,
+                          code : code,
+                          tcode : ""
+                        };  
+                    }
+                }
+              }).result.catch(function(res) {
+              });
+        }
+      
+      	$scope.openCustomerTypes = function()
+        {
+            $uibModal.open({
+                templateUrl: "customerTypes.html",
+                controller: "customerTypesCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+
+        $scope.openLedgers = function()
+        {
+            $uibModal.open({
+                templateUrl: "ledgerModel.html",
+                controller: "ledgerModelCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+
+        $scope.addNewAddress = function(code)
+        {
+            $uibModal.open({
+                templateUrl: "addressBook.html",
+                controller: "addressBookCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code
+                        };
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+	});
+app.controller("requirementupdateCtrl",['$scope','$uibModalInstance','server','items','$rootScope',function($scope,$uibModalInstance,server,items,$rootScope){
+	$scope.updateRequirement = {};
+	$scope.reqId = items.reqId;
+	$scope.showspinner = false;
+	$scope.showspinnerCancel = false;
+	$scope.updateRequirement.name = items.reqName;
+	$scope.updateReq = function(){
+		$rootScope.ShowLoader = true;
+		$scope.showspinner = true;
+		$scope.disableBtn = true;
+		$scope.requirementData = {
+			requirement_id : $scope.reqId,
+			name : $scope.updateRequirement.name,
+			files : $scope.files
+		};
+		server.file_upload("requirements_api/update_req",$scope.requirementData,function(response){
+			if(response.data.success === true)
+			{
+				if(response.data.content.Result == true){
+					$rootScope.ShowLoader = false;
+					$scope.showspinner = false;
+					$scope.showupdateNotification(response.data.content.Message);
+				}
+				else
+				{
+					$rootScope.ShowLoader = false;
+					notify(false,response.data.content.Message);
+					$uibModalInstance.close();
+				}
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				//notify(false,"Failed to update");
+				$uibModalInstance.close();
+			}
+		},function(data){
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to update");
+		});
+	}
+	$scope.showupdateNotification = function(message)
+	{
+		$uibModalInstance.close();
+		notify(true,message);
+		$scope.loadReqList($scope.par);
+	}
+
+	$scope.deleteReq = function()
+	{
+		$rootScope.ShowLoader = true;
+		$scope.del = {
+			req_id : $scope.reqId
+		}
+		server.upload("requirements_api/delete_req",$scope.del,function(response){
+			if(response.data.success === true)
+			{
+				if(response.data.content.Result == true)
+				{
+
+					$rootScope.ShowLoader = false;
+					$scope.showdelNotif(response.data.content.Message);
+					$uibModalInstance.close();
+				}
+				else
+				{
+					$rootScope.ShowLoader = false;
+					notify(false,response.data.content.Message);
+					$uibModalInstance.close();
+				}
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				//notify(false,"Failed to delete");
+				$uibModalInstance.close();
+			}
+		},function(data){
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to delete");
+		});
+	}
+	$scope.showdelNotif = function(message)
+	{
+		notify(true,message);
+		$uibModalInstance.close();
+		$scope.loadReqList($scope.par);
+	}
+
+	$scope.cancel = function () 
+	{
+		$scope.showspinnerCancel = true;
+		$uibModalInstance.dismiss('cancel');
+	};
+}]);
+app.controller("requirementmodalCtrl",['$scope','$uibModalInstance','server','items','$rootScope',function($scope,$uibModalInstance,server,items,$rootScope){
+  console.log("business_development/tbl_requirements.php", items);
+	$scope.requirementid = items.rId;
+	$scope.requirement = {};
+	$scope.requirementsList = [];
+	$scope.rCount = 1;
+  
+  	if(items.code)
+     {
+       	$scope.reqCode = items.code;
+     }
+  
+  if(items.bcode)
+  {
+  	$scope.billingCode = items.code;
+  }
+  
+  	if(items.prokey)
+    {
+    	$scope.reqProKey = items.prokey;
+    }
+  	
+	$scope.showspinner = false;
+	$scope.showspinnerCancel = false;
+	$rootScope.ShowLoader = true;
+	server.upload("Job_description_api/get_job_descriptions",{},function(response){
+		if(response.data.success === true)
+		{
+			if(response.data.content.Result == true)
+			{
+				$rootScope.ShowLoader = false;
+				$scope.showspinner = false;
+				$scope.Users = response.data.content.Data.designations;
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				notify(false,response.data.content.Message);
+				$uibModalInstance.close();
+			}
+		}
+		else{
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to create");
+			$uibModalInstance.close();
+		}
+	},function(data){
+		$rootScope.ShowLoader = false;
+		notify(false,"Unable to Create");
+		$uibModalInstance.close();
+	});
+
+
+	$scope.searchBillLeaders = function()
+	{
+		$rootScope.ShowLoader = true;
+  		$scope.searchData = {
+  			key : $scope.selectedBillCompany
+  		}
+  		server.upload("k_ledgers_api/get_glob_address_search",$scope.searchData,function(response){
+	      if(response.data.success === true)
+	      {
+	      	if(response.data.content.Result == true)
+	      	{
+	      		$scope.showBillSuggestions = true;
+	      		$rootScope.ShowLoader = false;
+	      		$scope.ledgerBilList = response.data.content.Data.list;
+	      	}
+	      	else
+	      	{
+	      		$rootScope.ShowLoader = false;
+	      		notify(false,response.data.content.Message);
+	      		$scope.ledgerBilList = "";
+	      	}
+	      }
+	      else
+	      {
+	      	$rootScope.ShowLoader = false;
+	        //notify(false,"Failed to load");
+	      }
+	    },function(data){
+	    	$rootScope.ShowLoader = false;
+	        //notify(false,"Failed to load");
+	    });
+	}
+
+	$scope.searchDelLeaders = function()
+	{	
+		$rootScope.ShowLoader = true;
+  		$scope.searchData = {
+  			key : $scope.selectedDelCompany
+  		}
+  		server.upload("k_ledgers_api/get_glob_address_search",$scope.searchData,function(response){
+	      if(response.data.success === true)
+	      {
+	      	if(response.data.content.Result == true)
+	      	{
+	      		$scope.showDelSuggestions = true;
+	      		$rootScope.ShowLoader = false;
+	      		$scope.ledgerDelList = response.data.content.Data.list;
+	      	}
+	      	else
+	      	{
+	      		$rootScope.ShowLoader = false;
+	      		notify(false,response.data.content.Message);
+	      		$scope.ledgerDelList = "";
+	      	}
+	      }
+	      else
+	      {
+	      	$rootScope.ShowLoader = false;
+	        //notify(false,"Failed to load");
+	      }
+	    },function(data){
+	    	$rootScope.ShowLoader = false;
+	        //notify(false,"Failed to load");
+	    });
+	}	
+
+	$scope.selectBillingLedger = function(data)
+	{
+		$scope.selectedBillCompany = data.Name;
+		$scope.selectedBillCompanyCode = data.code;
+		$scope.showBillSuggestions = false;
+	}
+
+	$scope.selectDeliveryLedger = function(data)
+	{
+		$scope.selectedDelCompany = data.Name;
+		$scope.selectedDelCompanyCode = data.code;
+		$scope.showDelSuggestions = false;
+	}
+
+	if($scope.requirementid === undefined)
+	{
+
+		$scope.requirements = []
+		$scope.addRequirement = function() {
+			$scope.requirements.push(
+			{
+				name: ''
+			}
+			)
+		}
+
+		$scope.currentUrl = window.location.href;
+
+		var submenu_id = $scope.currentUrl.slice(-2);
+
+		
+
+		$scope.sendRequirement = function(){
+          	
+          	
+          	$scope.isIt = 0;
+          
+			$rootScope.ShowLoader = true;
+			$scope.showspinner = true;
+			$scope.disableBtn = true;
+			$scope.requirementUpdate = {
+				name : $scope.requirement.projectname,
+				p_key : $scope.requirement.key,
+				details : $scope.requirement.description,
+				billing_code : $scope.selectedBillCompanyCode,
+				delivery_code : $scope.selectedDelCompanyCode,
+				it_industry : $scope.isIt,
+				requirement : $scope.requirements,
+				intimation : $scope.requirement.selectedIntimation,
+			};
+          
+          	if($scope.requirementUpdate.name && $scope.requirementUpdate.p_key && $scope.requirementUpdate.details && $scope.requirementUpdate.billing_code && $scope.requirementUpdate.delivery_code && $scope.requirementUpdate.intimation)
+            {
+            	server.upload("requirements_api/create",$scope.requirementUpdate,function(response){
+                    if(response.data.success === true)
+                    {
+                        if(response.data.content.Result == true)
+                        {
+                            $rootScope.ShowLoader = false;
+                            $scope.showspinner = false;
+                            $scope.showcreateNotification(response.data.content.Message);
+                          	 $scope.loadReqList($scope.par);
+                        }
+                        else
+                        {
+                            $rootScope.ShowLoader = false;
+                            notify(false,response.data.content.Message);
+                            $uibModalInstance.close();
+                          	 $scope.loadReqList($scope.par);
+                        }
+                    }
+                    else{
+                        $rootScope.ShowLoader = false;
+                        //notify(false,"Failed to create");
+                        $uibModalInstance.close();
+                    }
+                },function(data){
+                    $rootScope.ShowLoader = false;
+                    notify(false,"Unable to Create");
+                    $uibModalInstance.close();
+                });
+            }
+          	else
+            {
+          		notify(false,"Please Fill all the mandatory fields");
+              	$rootScope.ShowLoader = false;
+              	$scope.showspinner = false;
+				$scope.disableBtn = false;
+            }
+		}
+
+		$scope.showcreateNotification = function(message)
+		{
+			$uibModalInstance.close();
+			notify(true,message);
+		}
+	}
+	else
+	{
+		$scope.hideRequirement = true;
+		$rootScope.ShowLoader = true;
+		$scope.requirementId = {
+			code: $scope.requirementid
+		}
+		server.upload("requirements_api/getdatabyid",$scope.requirementId,function(response){
+			if(response.data.success === true)
+			{
+              //console.log("business_development/tbl_requirements.php ", response.data.content);
+				$rootScope.ShowLoader = false;
+				$scope.requirement.projectname = response.data.content.name;
+				$scope.requirement.key = response.data.content.p_key;
+				$scope.requirement.description = response.data.content.details;
+				$scope.requirements = response.data.content.requirements;
+				$scope.selectedBillCompany = response.data.content.billing_name;
+				$scope.selectedBillCompanyCode = response.data.content.billing_code;
+				$scope.selectedDelCompany = response.data.content.delivery_name;
+				$scope.selectedDelCompanyCode = response.data.content.delivery_code;
+				$scope.isit = response.data.content.it_industry;
+
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				notify(false,response.data.content.Message);
+			}
+		},function(data){
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to load");
+		});
+      
+		$scope.sendRequirement = function(){
+
+			$scope.isIt = 0;
+		
+			$rootScope.ShowLoader = true;
+			$scope.showspinner = true;
+			$scope.disableBtn = true;
+			$scope.requirementData = {
+				code : $scope.requirementid,
+				name : $scope.requirement.projectname,
+				p_key : $scope.requirement.key,
+				details : $scope.requirement.description,
+				billing_code : $scope.selectedBillCompanyCode,
+				delivery_code : $scope.selectedDelCompanyCode,
+				it_industry : $scope.isIt
+			};
+			server.upload("requirements_api/update",$scope.requirementData,function(response){
+				if(response.data.success === true)
+				{
+					if(response.data.content.Result == true)
+					{
+						$rootScope.ShowLoader = false;
+						$scope.showspinner = false;
+						$scope.showupdateNotification(response.data.content.Message);
+                      	$scope.loadReqList($scope.par);
+					}
+					else
+					{
+						$rootScope.ShowLoader = false;
+						notify(false,response.data.content.Message);
+						$uibModalInstance.close();
+                      	$scope.loadReqList($scope.par);
+					}
+				}
+				else
+				{
+					$rootScope.ShowLoader = false;
+					//notify(false,"Failed to update");
+					$uibModalInstance.close();
+				}
+			},function(data){
+				$rootScope.ShowLoader = false;
+				//notify(false,"Failed to update");
+				$uibModalInstance.close();
+			});
+		}
+		$scope.showupdateNotification = function(message)
+		{
+			$uibModalInstance.close();
+			notify(true,message);
+			$scope.loadReqList($scope.par);
+		}
+	}
+	$scope.cancel = function () 
+	{
+		$scope.showspinnerCancel = true;
+		$uibModalInstance.dismiss('cancel');
+	};
+}]);
+
+app.controller("requirementviewCtrl",['$scope','$uibModalInstance','server','items','$rootScope',function($scope,$uibModalInstance,server,items,$rootScope){
+	$scope.projId = items.pId;
+	$scope.newrequirement = {};
+	$scope.requirements = [];
+	$scope.showspinner = false;
+	$scope.showspinnerCancel = false;
+	$rootScope.ShowLoader = true;
+	server.upload("Job_description_api/get_job_descriptions",{},function(response){
+		if(response.data.success === true)
+		{
+			if(response.data.content.Result == true)
+			{
+				$rootScope.ShowLoader = false;
+				$scope.Users = response.data.content.Data.designations;
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				notify(false,response.data.content.Message);
+			}
+		}
+		else{
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to load");
+		}
+	},function(data){
+		$rootScope.ShowLoader = false;
+		notify(false,"Unable to load");
+	});
+
+	$scope.addRequirement = function() {
+		$scope.requirements.push(
+		{
+			name: ''
+		}
+		)
+	}
+	$scope.addReq = function(){
+		$rootScope.ShowLoader = true;
+		$scope.showspinner = true;
+		$scope.disableBtn = true;
+		$scope.requirementadd = {
+			id : $scope.projId,
+			requirement : $scope.requirements,
+			intimation : $scope.newrequirement.selectedIntimation
+		};
+		server.upload("requirements_api/add_req",$scope.requirementadd,function(response){
+			if(response.data.success === true)
+			{
+				if(response.data.content.Result == true)
+				{
+					$rootScope.ShowLoader = false;
+					$scope.showspinner = false;
+					$scope.showaddNotification(response.data.content.Message);
+				}
+				else
+				{
+					$rootScope.ShowLoader = false;
+					notify(false,response.data.content.Message);
+					$uibModalInstance.close();
+				}
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				//notify(false,"Failed to add");
+				$uibModalInstance.close();
+			}
+		},function(data){
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to add");
+			$uibModalInstance.close();
+		});
+	}
+	$scope.showaddNotification = function(message)
+	{
+		$uibModalInstance.close();
+		notify(true,message);
+		$scope.loadReqList($scope.par);
+	}
+	$scope.cancel = function () 
+	{
+		$scope.showspinnerCancel = true;
+		$uibModalInstance.dismiss('cancel');
+	};
+}]);
+
+app.controller("requirementsPrintCtrl",['$scope','$uibModalInstance','server','items',function($scope,$uibModalInstance,server,items){
+	$scope.reqData = items.item;
+
+	$scope.showspinnerCancel = false;
+
+	$scope.showOverlay = false;
+	$scope.viewImg = function(image){
+		$scope.showOverlay = true;
+		$scope.ImgPath = image;
+	}
+	$scope.close = function(){
+		$scope.showOverlay = false;
+	}
+
+	$scope.printTo = function (printSectionId) {
+		var innerContents = document.getElementById(printSectionId).innerHTML;
+		var popupWinindow = window.open('', '_blank','width=600,height=700,scrollbars=no,menubar=no,toolbar=no,location=no,status=no,titlebar=no');
+		popupWinindow.document.open();
+		popupWinindow.document.write('<html><head><link rel="stylesheet" type="text/css" href="style.css" /></head><body onload="window.print()">' + innerContents + '</html>');
+		popupWinindow.document.close();
+	}
+
+	$scope.cancel = function () 
+	{
+		$scope.showspinnerCancel = true;
+		$uibModalInstance.dismiss('cancel');
+	};
+}]);
+
+app.controller("uploadDesignsCtrl",['$scope','$uibModalInstance','server','items','$rootScope',function($scope,$uibModalInstance,server,items,$rootScope){
+	$scope.ProjectId = items.id;
+	$scope.Requirement = items.requirement;
+	$scope.uploadDesign = {};
+	$scope.uploadDesign.selectedRequirement = {};
+	$scope.uploadDesign.selectedVersion = {};
+	$scope.showspinner = false;
+
+	$scope.showspinnerCancel = false;
+	$rootScope.ShowLoader = true;
+
+	server.upload("planning_api/get_versions",{},function(response){
+		if(response.data.success === true)
+		{
+			if(response.data.content.Result == true)
+			{
+				$rootScope.ShowLoader = false;
+				$scope.Version = response.data.content.Data.lists;
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				notify(false,response.data.content.Message);
+			}
+		}
+		else
+		{
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to Load Data");
+		}
+	},function(data){
+		$rootScope.ShowLoader = false;
+		//notify(false,"Failed to load");
+	});
+
+	$scope.uploadSampleDesigns = function()
+	{
+		$rootScope.ShowLoader = true;
+		$scope.showspinner = true;
+		$scope.disableBtn = true;
+		$scope.UploadData = {
+			req_id : $scope.Requirement,
+			version_id : $scope.uploadDesign.selectedVersion.id,
+			description : $scope.description,
+			files : $scope.files
+		}
+		server.file_upload("requirements_api/update_req_ui",$scope.UploadData,function(response){
+			if(response.data.success === true)
+			{
+				if(response.data.content.Result == true)
+				{
+					$rootScope.ShowLoader = false;
+					$scope.showspinner = false;
+					notify(true,response.data.content.Message);
+					$uibModalInstance.close();
+					$scope.loadReqList($scope.par);
+				}
+				else
+				{
+					$rootScope.ShowLoader = false;
+					notify(false,response.data.content.Message);
+					$uibModalInstance.close();
+					$scope.loadReqList($scope.par);
+				}
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				//notify(false,"Failed to Load Data");
+			}
+		},function(data){
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to load");
+		});
+	}
+
+	$scope.cancel = function () 
+	{
+		$scope.showspinnerCancel = true;
+		$uibModalInstance.dismiss('cancel');
+	};
+}]);
+
+app.controller("viewDesignsCtrl",['$scope','$uibModalInstance','server','items','$rootScope',function($scope,$uibModalInstance,server,items,$rootScope){
+	$scope.showOverlay = false;
+	$scope.showspinnerCancel = false;
+
+	$scope.viewImg = function(image){
+		$scope.showOverlay = true;
+		$scope.ImgPath = image;
+	}
+	$scope.close = function(){
+		$scope.showOverlay = false;
+	}
+
+	$scope.cancel = function ()
+	{
+		$uibModalInstance.dismiss('cancel');
+	}
+
+	$scope.getDefaultDesigns = function()
+	{
+		$rootScope.ShowLoader = true;
+		server.upload("requirements_api/get_designs",{req_id : items.id},function(response){
+			if(response.data.success === true)
+			{
+				if(response.data.content.Result == true)
+				{
+					$rootScope.ShowLoader = false;
+					$scope.Uidesigns = response.data.content.Data.list;
+				}
+				else
+				{
+					$rootScope.ShowLoader = false;
+					notify(false,response.data.content.Message);
+				}
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				//notify(false,"Failed to Load Data");
+			}
+		},function(data){
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to load");
+		});
+	}
+
+	$scope.getDefaultDesigns();
+
+
+
+	$scope.approve = function(id,status)
+	{
+		$rootScope.ShowLoader = true;
+		$scope.approveData = {
+			design_id : id,
+			status : status,
+		}
+		server.upload("requirements_api/update_design_approval",$scope.approveData,function(response){
+			if(response.data.success === true)
+			{
+				if(response.data.content.Result == true)
+				{
+					$rootScope.ShowLoader = false;
+					notify(true,response.data.content.Message);
+					$uibModalInstance.close();
+					$scope.getDefaultDesigns();
+				}
+				else
+				{
+					$rootScope.ShowLoader = false;
+					notify(false,response.data.content.Message);
+					$uibModalInstance.close();
+					$scope.getDefaultDesigns();
+				}
+			}
+			else
+			{
+				$rootScope.ShowLoader = false;
+				//notify(false,"Failed to Load Data");
+			}
+		},function(data){
+			$rootScope.ShowLoader = false;
+			//notify(false,"Failed to load");
+		});
+	}
+
+	$scope.cancel = function () 
+	{
+		$scope.showspinnerCancel = true;
+		$uibModalInstance.dismiss('cancel');
+	};
+}]);
+</script>
+    <!-- UGT Premium Logic Injection -->
+    <script src="userguide/js/ugt.js" defer></script>
+        
+        
+</body>
+</html>

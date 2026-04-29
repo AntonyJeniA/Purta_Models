@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Tickets</title>
+    <!-- Core UI Styles -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/modern-theme.css" rel="stylesheet">
+    <!-- Premium Typography & Icons -->
+    <link rel="stylesheet" href="userguide/css/outfit.css">
+    <link rel="stylesheet" href="userguide/css/font_awesome.css">
+    <link rel="stylesheet" href="userguide/css/material_icons.css">
+    <!-- UGT Core Styles -->
+    <link rel="stylesheet" href="userguide/css/ugt.css">
+    <!-- Component Styles -->
+    <link href="css/iziToast.css" rel="stylesheet">
+    <link href="css/select.css" rel="stylesheet">
+    <link href="css/angular-moment-picker.min.css" rel="stylesheet">
+    <!-- Scripts Core -->
+    <script src="js/angular.min.js"></script>
+    <script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+    <script src="js/select.js"></script>
+    <script src="js/angular-drag-and-drop-lists.min.js"></script>
+    <script src="js/moment-with-locales.js"></script>
+    <script src="js/angular-moment-picker.min.js"></script>
+    <script>
+        var app = angular.module('app', ['ui.bootstrap', 'ui.select', 'moment-picker', 'dndLists']);
+        app.factory('server', function () { return { upload: function () { } }; });
+        app.filter('underscoreless', function () { return function (text) { return text ? text.replace(/_/g, ' ') : text; }; });
+        app.filter('titlecase', function () { return function (text) { return text ? text.charAt(0).toUpperCase() + text.slice(1) : text; }; });
+    </script>
+    <style>
+        .mnsp_sub_main_container { background-color: #f4f5f7 !important; min-height: 100vh; padding-top: 12px !important; }
+        .tableFixHead { overflow: auto; height: calc(100vh - 220px); }
+        .tableFixHead thead th { position: sticky; top: 0; z-index: 10; background: #f8fafc; border-bottom: 2px solid #e2e8f0; vertical-align: middle; padding: 12px 8px; font-weight: 500; font-size: 13px; color: #475569; }
+        .mnsp-table-options { position: absolute; left: 10px; top: 100%; z-index: 1050; background: white; border-radius: 6px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0; min-width: 160px; display: block !important; list-style: none; padding: 0; }
+        .mnsp-table-options-list { padding: 8px 16px; cursor: pointer; color: #475569; font-size: 14px; transition: all 0.2s; border-bottom: 1px solid #f1f5f9; }
+        .mnsp-table-options-list:hover { background: #f1f5f9; color: #1e293b; }
+        .mnsp-table-options-list:last-child { border-bottom: none; }
+        .btn-glass { background: #6366f1; color: white !important; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 500; box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2); }
+        .btn-glass:hover { background: #4f46e5; }
+        .btn-outline-light { background: white; border: 1px solid #d1d5db; color: #4b5563 !important; font-weight: 500; border-radius: 6px; }
+        .btn-outline-light:hover { background: #f9fafb; border-color: #9ca3af; }
+        .btn-outline-light.active { background: #e0e7ff; border-color: #6366f1; color: #4338ca !important; }
+    </style>
+</head>
+
+<body ng-app="app">
+    <script>window.UGT_PROJECT_CODE = 'Table_Tour_01';</script>
+
+    <div ng-controller="TaskCtrl" class="mnsp_sub_main_container container-fluid" ng-click="dismissMenu()">
+        <div class="row mnsp-bg-primary">
+            <div class="col-sm-12 col-md-12 mt-0 mnsp-tbl-view m-0 d-flex flex-column">
+                <!-- Title Row -->
+                <div class="d-flex w-100 align-items-center mb-1 mt-0 pl-1">
+                    <b style="font-size: 1.25rem; font-weight: 600; color: #111827;">Tickets </b>
+                    <span class="badge ml-2" style="background-color: #e5e7eb; color: #4b5563; border-radius: 20px; font-weight: 500; font-size: 14px; padding: 4px 10px;" ng-cloak ng-show="TaskTotalItems"> {{TaskTotalItems}} </span>
+                </div>
+
+                <!-- Action Row (Matching Units Exactly) -->
+                <div class="d-flex w-100 justify-content-between align-items-center mb-0 pb-0 pt-0">
+                    <div class="d-flex align-items-center">
+                        <button id="ugt-new-btn" class="btn btn-glass" ng-click="newtaskcreate()" data-toggle="title" tooltip="Create New"><i class="fa fa-plus mr-1"></i> Create New <i class="fa fa-angle-down ml-1"></i></button>
+                        
+                        <span uib-dropdown on-toggle="toggled(open)" class="p-0 pl-2" ng-click="$event.stopPropagation()" ng-cloak>
+                            <button id="ugt-filters-btn" uib-dropdown-toggle class="btn btn-outline-light" data-toggle="title" tooltip="Filters" style="padding: 8px 16px;"><i class="fa fa-bars mr-1"></i> Filters <i class="fa fa-angle-down ml-1"></i></button>
+                            <ul class="dropdown-menu p-3 filterDiv" uib-dropdown-menu aria-labelledby="simple-dropdown" ng-model="ModelData.items">
+                                <li><input type="search" placeholder="Search here.." class="form-control" ng-model="selectedFilter"></li>
+                                <li><input type="checkbox" ng-model="selectAll" ng-change="changeSelectAll(selectAll)" /> Select All</li>
+                                <div class="ulliscroll">
+                                    <li ng-repeat="filterRepeat in filterRepeats | filter: selectedFilter">
+                                        <input type="checkbox" class="mr-1" ng-model="defaultCheckbox[filterRepeat.name]">{{filterRepeat.name | underscoreless | titlecase}}
+                                    </li>
+                                </div>
+                            </ul>
+                        </span>
+
+                        <!-- Additional Tickets-specific filters but with Units styling -->
+                        <button class="btn btn-outline-light ml-2" ng-click="loadBugsList()" ng-hide="is_bug_list" style="padding: 8px 16px;"><i class="fa fa-bug mr-1"></i> Bugs</button>
+                        <button class="btn btn-outline-light ml-2" ng-show="is_bug_list" ng-click="refreshList()" style="padding: 8px 16px;"><i class="fa fa-ticket mr-1"></i> Tickets</button>
+                    </div>
+
+                    <div class="d-flex align-items-center pr-1">
+                        <div class="mr-3">
+                            <select class="form-control form-control-sm text-muted" style="background-color: #ffffff; border: 1px solid #d1d5db; border-radius: 20px; font-weight: 500; appearance: auto; width: auto; font-size: 13px; height: 35px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);" ng-model="taskSelectedDelete">
+                                <option value="0">Existing</option>
+                                <option value="1">Removed</option>
+                            </select>
+                        </div>
+
+                        <!-- Search bar overlaid icon matching Units -->
+                        <div style="position: relative; width: 250px;">
+                            <i class="fa fa-search text-muted" style="position: absolute; left: 12px; top: 10px; z-index: 10;"></i>
+                            <input id="ugt-global-search" type="search" placeholder="Search here.." class="form-control" style="padding-left: 32px; box-shadow: none; border-radius: 20px;" ng-keypress="GotoMyFunction($event,'globalSearch')" ng-model="TaskselectedSearch">
+                        </div>
+
+                        <!-- Toggles Matching Units Alignment -->
+                        <span id="ugt-display-options" class="d-flex">
+                            <button class="btn btn-outline-light ml-3" style="padding: 6px 14px;" ng-click="setView('brief')" data-toggle="title" tooltip="Brief View" ng-class="{'active': currentView === 'brief'}"><i class="fa fa-list"></i></button>
+                            <button class="btn btn-outline-light ml-2" style="padding: 6px 14px;" ng-click="setView('list')" data-toggle="title" tooltip="List View" ng-class="{'active': currentView === 'list'}"><i class="fa fa-th-list"></i></button>
+                            <button class="btn btn-outline-light ml-2" style="padding: 6px 14px;" ng-click="setView('grid')" data-toggle="title" tooltip="Grid View" ng-class="{'active': currentView === 'grid'}"><i class="fa fa-th"></i></button>
+                        </span>
+                        <button id="ugt-refresh-btn" class="btn btn-outline-light ml-2" style="padding: 6px 14px;" ng-click="refreshList()" data-toggle="title" tooltip="Refresh"><i class="fa fa-refresh"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 mt-1 mnsp-responsive-view mb-2">
+                <div class="row align-items-center">
+                    <div class="col-6 d-flex align-items-center">
+                        <small class="text-muted mr-2">Records:</small>
+                        <input class="form-control page-count mnsp-bg-light mr-3" style="width: 60px; height: 30px; font-weight: 600;" ng-model="recordsShowing" ng-change="TaskchangeRecord()" type="number">
+                        <small class="text-muted" ng-show="TaskTotalItems">Showing 1 to {{recordsShowing}} of {{TaskTotalItems}}</small>
+                    </div>
+                    <div class="col-6 text-right">
+                        <ul uib-pagination total-items="TaskTotalItems" items-per-page="recordsShowing" ng-model="CurrentPage" max-size="5" class="pagination-sm m-0 float-right" ng-change="TaskpageChanged()" boundary-links="false" previous-text="‹" next-text="›"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="mx-0 border-top bg-white rounded shadow-sm overflow-hidden">
+            <!-- LIST VIEW -->
+            <div ng-show="currentView === 'list'" class="w-100" ng-cloak>
+                <div class="tableFixHead">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead style="background: #f8fafc;">
+                            <tr>
+                                <th class="text-center" style="width: 50px;">Drag</th>
+                                <th class="text-center" style="width: 60px;">View</th>
+                                <th ng-repeat="f in filterRepeats" ng-if="defaultCheckbox[f.name] && f.name != 'edit'">
+                                    <span class="pointer" ng-click="sortType = f.name; sortReverse = !sortReverse">
+                                        {{f.name | underscoreless | titlecase}} <i class="fa" ng-class="{'fa-caret-up': sortType == f.name && !sortReverse, 'fa-caret-down': sortType == f.name && sortReverse}"></i>
+                                    </span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody dnd-list="TasktableData">
+                            <tr ng-repeat="item in TasktableData | filter: TaskselectedSearch | orderBy:sortType:sortReverse" dnd-draggable="item" dnd-moved="TasktableData.splice($index, 1)" dnd-effect-allowed="move" ng-class="{'bg-light': activeMenuIndex === $index}">
+                                <td class="text-center"><i id="ugt-drag-handle-{{$index}}" class="fa fa-bars text-muted opacity-50" style="cursor: move;"></i></td>
+                                <td class="text-center mnsp-menu-container">
+                                    <button id="ugt-action-menu-{{$index}}" class="btn btn-outline-secondary btn-sm rounded-circle" style="width: 24px; height: 24px; padding: 0; font-size: 10px;" ng-click="toggleTableMenu(item, $index, $event)"><i class="fa fa-plus"></i></button>
+                                    <ul class="mnsp-table-options" ng-show="item.menutoggle" ng-cloak>
+                                        <li ng-repeat="m in menuOpt" class="mnsp-table-options-list" ng-click="callFunction(m.PlanOfAction, m, item)" ng-if="m.Visible"><i class="{{m.icon}} mr-3 text-secondary"></i>{{m.MenuName}}</li>
+                                    </ul>
+                                </td>
+                                <td ng-repeat="f in filterRepeats" ng-if="defaultCheckbox[f.name] && f.name != 'edit'">
+                                    <span ng-if="f.name != 'priority_name'" style="font-size: 13px;">{{item[f.name]}}</span>
+                                    <span ng-if="f.name == 'priority_name'" class="badge badge-pill py-1 px-2" style="background-color:{{item.priority_color}}; color:white; font-size: 11px;">{{item.priority_name}}</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- GRID VIEW -->
+            <div ng-show="currentView === 'grid'" class="row p-3 bg-light mx-0" ng-cloak>
+                <div class="col-xl-3 col-lg-4 col-md-6 mb-4" ng-repeat="item in TasktableData | filter: TaskselectedSearch">
+                    <div class="card h-100 border-0 shadow-sm" style="border-radius: 10px;">
+                        <div class="card-header border-0 d-flex justify-content-between align-items-center bg-white py-3">
+                            <span class="badge badge-light text-primary">#{{item.ticket_no}}</span>
+                            <i class="fa fa-ellipsis-h text-muted pointer px-2" ng-click="toggleGridMenu(item, $index, $event)"></i>
+                            <ul class="mnsp-table-options" style="right: 15px; left: auto;" ng-show="item.menugridtoggle">
+                                <li ng-repeat="m in menuOpt" class="mnsp-table-options-list" ng-click="callFunction(m.PlanOfAction, m, item)" ng-if="m.Visible"><i class="{{m.icon}} mr-3 text-secondary"></i>{{m.MenuName}}</li>
+                            </ul>
+                        </div>
+                        <div class="card-body">
+                            <p class="font-weight-bold text-dark mb-2" style="font-size: 14px;">{{item.ticket_detail}}</p>
+                            <div class="small text-muted border-top pt-2">
+                                <div><i class="fa fa-tag mr-2"></i>{{item.status_name}}</div>
+                                <div><i class="fa fa-calendar-o mr-2"></i>{{item.date}}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BRIEF VIEW -->
+            <div ng-show="currentView === 'brief'" class="container-fluid p-3 bg-light" ng-cloak>
+                <div class="card mb-2 border-0 shadow-sm rounded-lg" ng-repeat="item in TasktableData | filter: TaskselectedSearch">
+                    <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                             <div class="rounded bg-primary text-white d-flex align-items-center justify-content-center mr-3" style="width: 40px; height: 40px; font-weight: bold;">{{item.ticket_no.charAt(0)}}</div>
+                             <div>
+                                <h6 class="m-0 font-weight-bold">#{{item.ticket_no}} - {{item.ticket_detail}}</h6>
+                                <small class="text-muted">{{item.address_name}} | {{item.status_name}}</small>
+                             </div>
+                        </div>
+                        <button class="btn btn-light btn-sm" ng-click="toggleGridMenu(item, $index, $event)"><i class="fa fa-plus text-primary"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Foot Scripts -->
+    <script src="MockData/js/tickets.js"></script>
+    <script>
+        app.controller("TaskCtrl", ['$scope', 'server', '$uibModal', '$rootScope', function ($scope, server, $uibModal, $rootScope) {
+            $scope.currentView = 'list';
+            $scope.recordsShowing = 25;
+            $scope.CurrentPage = 1;
+            $scope.TaskselectedSearch = "";
+            $scope.defaultCheckbox = {};
+            $scope.filterRepeats = [
+                { name: 'ticket_no', default: true },
+                { name: 'date', default: true },
+                { name: 'address_name', default: true },
+                { name: 'ticket_detail', default: true },
+                { name: 'status_name', default: true },
+                { name: 'stage_name', default: true },
+                { name: 'priority_name', default: true },
+                { name: 'reporting_to', default: true },
+                { name: 'duration', default: true }
+            ];
+            
+            angular.forEach($scope.filterRepeats, function(f){ $scope.defaultCheckbox[f.name] = f.default; });
+
+            $scope.setView = function (v) { $scope.currentView = v; };
+            $scope.refreshList = function () { $scope.loadTaskList(); };
+            
+            $scope.loadTaskList = function () {
+                $rootScope.ShowLoader = true;
+                setTimeout(function () {
+                    $scope.$apply(function () {
+                        if (typeof tiketsMockdata !== 'undefined') {
+                            $scope.TasktableData = tiketsMockdata.content.ResultData;
+                            $scope.TaskTotalItems = tiketsMockdata.content.ResultData.length;
+                        }
+                        $rootScope.ShowLoader = false;
+                    });
+                }, 200);
+            };
+
+            $scope.activeMenuIndex = null;
+            $scope.toggleTableMenu = function (item, index, $event) {
+                var wasActive = ($scope.activeMenuIndex === index);
+                $scope.dismissMenu();
+                if (!wasActive) { item.menutoggle = true; $scope.activeMenuIndex = index; }
+                if ($event) $event.stopPropagation();
+            };
+            $scope.toggleGridMenu = function (item, index, $event) {
+                var wasActive = ($scope.activeMenuIndex === index);
+                $scope.dismissMenu();
+                if (!wasActive) { item.menugridtoggle = true; $scope.activeMenuIndex = index; }
+                if ($event) $event.stopPropagation();
+            };
+            $scope.dismissMenu = function () {
+                if ($scope.activeMenuIndex !== null && $scope.TasktableData[$scope.activeMenuIndex]) {
+                    $scope.TasktableData[$scope.activeMenuIndex].menutoggle = false;
+                    $scope.TasktableData[$scope.activeMenuIndex].menugridtoggle = false;
+                }
+                $scope.activeMenuIndex = null;
+            };
+
+            $scope.menuOpt = [
+                { icon: 'fa fa-eye', MenuName: 'View Details', PlanOfAction: 'view', Visible: true },
+                { icon: 'fa fa-pencil', MenuName: 'Edit', PlanOfAction: 'edit', Visible: true },
+                { icon: 'fa fa-trash', MenuName: 'Delete', PlanOfAction: 'delete', Visible: true },
+                { icon: 'fa fa-envelope', MenuName: 'Mail', PlanOfAction: 'mail', Visible: true }
+            ];
+
+            $scope.loadTaskList();
+        }]);
+    </script>
+    <script src="userguide/js/ugt.js"></script>
+</body>
+</html>

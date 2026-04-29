@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" ng-app="app">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Access & Module Explorer | Purtainet</title>
+
+    <!-- Golden Template Foundations -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/slateblue.css" rel="stylesheet">
+    <link href="theme/modern-theme.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="js/angular.min.js"></script>
+    <script src="js/angular-animate.js"></script>
+    <script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+    <script src="js/moment-with-locales.js"></script>
+
+    <script>
+        var app = angular.module('app', ['ui.bootstrap', 'ngAnimate']);
+    </script>
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif !important;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .mnsp_sub_main_container {
+            padding: 24px;
+        }
+
+        /* Metric Cards */
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        /* Explorer Layout */
+        .explorer-wrapper {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .module-list-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            height: calc(100vh - 250px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .module-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .module-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .module-item.active {
+            background-color: #ede9fe;
+            border-left: 4px solid #5a4fcf;
+        }
+
+        .module-item.active .module-name {
+            color: #5a4fcf;
+            font-weight: 600;
+        }
+
+        /* Sub-menu Grid */
+        .details-panel {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            height: calc(100vh - 250px);
+            overflow-y: auto;
+        }
+
+        .sub-menu-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sub-menu-info h6 {
+            margin: 0;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .controller-tag {
+            font-family: 'monospace';
+            font-size: 0.75rem;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #475569;
+        }
+
+        /* Designation Cloud */
+        .role-tag {
+            display: inline-block;
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 100px;
+            margin: 4px;
+            font-size: 0.85rem;
+            color: #4b5563;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .role-tag:hover {
+            background: #5a4fcf;
+            color: white;
+            border-color: #5a4fcf;
+            box-shadow: 0 4px 6px -1px rgba(90, 79, 207, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .badge-count {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body ng-controller="accessCtrl">
+    <div class="container-fluid mnsp_sub_main_container">
+        
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col-12 d-flex align-items-center justify-content-between">
+                <div>
+                    <h2 class="mb-1" style="font-weight: 800; letter-spacing: -0.5px;">Module & Access Architecture</h2>
+                    <p class="text-muted mb-0">Explore system hierarchies, role designations, and controller mapping.</p>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="input-group mr-3" style="width: 300px;">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white border-right-0" style="border-radius: 10px 0 0 10px;"><i class="fa fa-search text-muted"></i></span>
+                        </div>
+                        <input type="text" class="form-control border-left-0" style="border-radius: 0 10px 10px 0; height: 45px;" placeholder="Search modules or roles..." ng-model="searchQuery">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric Highlights -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-light-primary" style="background: #ede9fe; color: #5a4fcf;"><i class="fa fa-cubes"></i></div>
+                    <div class="text-muted small font-weight-bold text-uppercase">Categories</div>
+                    <div class="h3 mb-0 font-weight-bold">{{accessData.lists.length}}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-light-success" style="background: #dcfce7; color: #16a34a;"><i class="fa fa-sitemap"></i></div>
+                    <div class="text-muted small font-weight-bold text-uppercase">Sub-Modules</div>
+                    <div class="h3 mb-0 font-weight-bold">{{totalSubMenus}}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-light-warning" style="background: #fef9c3; color: #ca8a04;"><i class="fa fa-users"></i></div>
+                    <div class="text-muted small font-weight-bold text-uppercase">Designations</div>
+                    <div class="h3 mb-0 font-weight-bold">{{accessData.designations.length}}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-light-danger" style="background: #fee2e2; color: #dc2626;"><i class="fa fa-shield"></i></div>
+                    <div class="text-muted small font-weight-bold text-uppercase">User Identity</div>
+                    <div class="h3 mb-0 font-weight-bold">#{{accessData.role_id[0].id}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Explorer -->
+        <div class="row">
+            <!-- Tabs / Filter Toggle -->
+            <div class="col-12 mb-3">
+                <ul class="nav nav-pills" style="gap: 10px;">
+                    <li class="nav-item">
+                        <a class="nav-link active py-2 px-4" href="#" ng-click="currentView = 'modules'" ng-class="{'active': currentView == 'modules'}">System Modules</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link py-2 px-4" href="#" ng-click="currentView = 'roles'" ng-class="{'active': currentView == 'roles'}">Org Designations</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Modules View -->
+            <div class="col-12" ng-show="currentView == 'modules'">
+                <div class="explorer-wrapper">
+                    <div class="module-list-card">
+                        <div class="p-3 border-bottom bg-light">
+                            <span class="font-weight-bold small text-muted text-uppercase">Categories</span>
+                        </div>
+                        <div style="overflow-y: auto;">
+                            <div class="module-item" ng-repeat="cat in accessData.lists | filter: searchQuery" ng-class="{'active': selectedCategory.main_id == cat.main_id}" ng-click="selectCategory(cat)">
+                                <div class="d-flex align-items-center">
+                                    <div class="mr-3" style="width: 10px; height: 10px; border-radius: 50%; background: #5a4fcf;" ng-if="selectedCategory.main_id == cat.main_id"></div>
+                                    <span class="module-name">{{cat.name}}</span>
+                                </div>
+                                <span class="badge-count">{{cat.sub_menu.length}}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="details-panel">
+                        <div class="section-header" ng-if="selectedCategory">
+                            <h4 class="mb-0 font-weight-bold" style="color: #1e293b;">{{selectedCategory.name}}</h4>
+                            <span class="badge badge-info py-2 px-3" style="border-radius: 8px;">{{selectedCategory.sub_menu.length}} Sub-items</span>
+                        </div>
+                        
+                        <div class="mt-4" ng-if="selectedCategory">
+                            <!-- Matrix Header -->
+                            <div class="d-flex align-items-center mb-3 px-3 py-2 bg-light font-weight-bold small text-muted border" style="border-radius: 8px;">
+                                <div style="flex: 1;">MODULE DESCRIPTION</div>
+                                <div class="text-center" style="width: 80px;">VIEW</div>
+                                <div class="text-center" style="width: 80px;">CREATE</div>
+                                <div class="text-center" style="width: 80px;">UPDATE</div>
+                                <div class="text-center" style="width: 80px;">DELETE</div>
+                            </div>
+
+                            <div class="sub-menu-card" ng-repeat="sub in selectedCategory.sub_menu | filter: searchQuery" style="padding: 12px 16px;">
+                                <div style="flex: 1;">
+                                    <h6 class="mb-0 font-weight-bold">{{sub.name}}</h6>
+                                    <div class="d-flex align-items-center">
+                                        <span class="text-muted small">Code: {{sub.sub_code}}</span>
+                                        <span class="ml-2 controller-tag" style="background:transparent; padding:0; font-size: 0.65rem;">{{sub.controller}}</span>
+                                    </div>
+                                </div>
+                                <div class="text-center" style="width: 80px;">
+                                    <div class="custom-control custom-checkbox d-inline-block">
+                                        <input type="checkbox" class="custom-control-input" id="v_{{sub.sub_id}}" ng-model="sub.can_view">
+                                        <label class="custom-control-label pointer" for="v_{{sub.sub_id}}"></label>
+                                    </div>
+                                </div>
+                                <div class="text-center" style="width: 80px;">
+                                    <div class="custom-control custom-checkbox d-inline-block">
+                                        <input type="checkbox" class="custom-control-input" id="c_{{sub.sub_id}}" ng-model="sub.can_create">
+                                        <label class="custom-control-label pointer" for="c_{{sub.sub_id}}"></label>
+                                    </div>
+                                </div>
+                                <div class="text-center" style="width: 80px;">
+                                    <div class="custom-control custom-checkbox d-inline-block">
+                                        <input type="checkbox" class="custom-control-input" id="u_{{sub.sub_id}}" ng-model="sub.can_update">
+                                        <label class="custom-control-label pointer" for="u_{{sub.sub_id}}"></label>
+                                    </div>
+                                </div>
+                                <div class="text-center" style="width: 80px;">
+                                    <div class="custom-control custom-checkbox d-inline-block">
+                                        <input type="checkbox" class="custom-control-input" id="d_{{sub.sub_id}}" ng-model="sub.can_delete">
+                                        <label class="custom-control-label pointer" for="d_{{sub.sub_id}}"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Bar -->
+                        <div class="mt-4 p-3 bg-light border-top d-flex justify-content-between align-items-center" style="border-radius: 12px;" ng-if="selectedCategory">
+                            <i class="fa fa-shield fa-2x text-primary opacity-25"></i>
+                            <div class="text-right">
+                                <span class="text-muted small mr-3">Applying granular permissions for {{selectedCategory.name}}...</span>
+                                <button class="btn btn-primary px-4 py-2 font-weight-bold" style="border-radius: 10px;" ng-click="saveAccess()">
+                                    <i class="fa fa-save mr-2"></i> Update Security Matrix
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="h-100 d-flex flex-column align-items-center justify-content-center text-muted" ng-if="!selectedCategory">
+                            <i class="fa fa-folder-open-o fa-4x mb-3 opacity-25"></i>
+                            <h5>Select a module to adjust CRUD permissions</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roles View -->
+            <div class="col-12" ng-show="currentView == 'roles'">
+                <div class="stat-card h-100">
+                    <div class="section-header">
+                        <h4 class="mb-0 font-weight-bold">Organizational Designations</h4>
+                        <span class="badge badge-primary py-2 px-3" style="border-radius: 80px;">{{accessData.designations.length}} Roles Available</span>
+                    </div>
+                    <hr>
+                    <div class="py-4">
+                        <div class="role-tag" ng-repeat="role in accessData.designations | filter: searchQuery">
+                            <i class="fa fa-user-circle mr-2 opacity-50"></i> {{role.name}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Provider -->
+    <script src="MockData/js/access_data.js"></script>
+
+    <script>
+        app.controller("accessCtrl", ['$scope', function ($scope) {
+            
+            $scope.accessData = mockAccessData.content.Data;
+            $scope.currentView = 'modules';
+            
+            // Calculate Stats
+            $scope.totalSubMenus = 0;
+            angular.forEach($scope.accessData.lists, function(cat) {
+                $scope.totalSubMenus += cat.sub_menu.length;
+            });
+
+            // Selection Logic
+            $scope.selectedCategory = $scope.accessData.lists[0]; // Default to first
+
+            $scope.selectCategory = function(cat) {
+                $scope.selectedCategory = cat;
+                $scope.checkAll = false; // Reset toggle
+            };
+
+            $scope.toggleAll = function(val) {
+                if($scope.selectedCategory) {
+                    angular.forEach($scope.selectedCategory.sub_menu, function(sub) {
+                        sub.access_granted = val;
+                    });
+                }
+            };
+
+            $scope.saveAccess = function() {
+                // Mock notification from index.html if available, else alert
+                if(typeof notify !== 'undefined') {
+                    notify(true, "Permissions Updated Successfully!");
+                } else {
+                    alert("Permissions for " + $scope.selectedCategory.name + " saved successfully!");
+                }
+            };
+
+            // Formatting Helper
+            $scope.getInitials = function(name) {
+                return name.split(' ').map(n => n[0]).join('');
+            };
+        }]);
+    </script>
+</body>
+
+</html>

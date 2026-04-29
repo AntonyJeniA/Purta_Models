@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="app">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledger</title>
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/slateblue.css" rel="stylesheet">
+    <script src="js/angular.min.js"></script>
+
+    <link href="css/iziToast.css" rel="stylesheet">
+    <link href="css/select.css" rel="stylesheet">
+    <link href="css/selectize.default.css" rel="stylesheet">
+
+    <script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+    <!-- DRAG & DROP: STEP 1 of 5 -> Add the library JavaScript file -->
+    <script src="js/angular-drag-and-drop-lists.min.js"></script>
+    <script src="js/iziToast.js"></script>
+    <script src="js/select.js"></script>
+    <link href="css/angular-moment-picker.min.css" rel="stylesheet">
+    <script src="js/moment-with-locales.js"></script>
+    <script src="js/angular-moment-picker.min.js"></script>
+    <style>
+        .mnsp-scroll-div {
+            overflow-y: auto;
+        }
+    </style>
+    <script>
+        var app = angular.module('app', []);
+        app.factory('server', function () { return { upload: function () { } }; });
+
+        app.requires.push('ui.bootstrap');
+        app.requires.push('ui.select');
+        app.requires.push('moment-picker');
+        // DRAG & DROP: STEP 2 of 5 -> Add the 'dndLists' module to your app
+        app.requires.push('dndLists');
+    </script>
+
+    <style type="text/css">
+        /* === BUTTONS GLASS EFFECT & ANIMATIONS: CSS Implementation === */
+        .btn-glass {
+            display: inline-block;
+            font-weight: 700;
+            color: #ffffff !important;
+            background: linear-gradient(to bottom, color-mix(in srgb, var(--primary) 90%, white), color-mix(in srgb, var(--primary) 100%, black));
+            border: 1px solid #ffffff;
+            border-radius: 0.2rem !important;
+            padding: .25rem .5rem;
+            font-size: .875rem;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .btn-glass::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.4) 50%, transparent 80%);
+            transition: left 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .btn-glass:hover {
+            background: #ffffff;
+            color: var(--primary) !important;
+        }
+
+        .btn-glass:hover::before {
+            left: 100%;
+        }
+
+        .btn-glass.active {
+            background: #ffffff;
+            color: var(--primary) !important;
+        }
+
+        @keyframes gentle-shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-3px);
+            }
+
+            75% {
+                transform: translateX(3px);
+            }
+        }
+
+        .card-shake {
+            animation: gentle-shake 2.5s ease-in-out infinite;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .card-shake:hover {
+            animation: none;
+        }
+
+        /* === END CSS === */
+
+
+        @media only screen and (min-width: 780px) {
+            .mnsp-tbl-view {
+                display: block;
+            }
+
+            .mnsp-responsive-view {
+                display: none;
+            }
+        }
+
+        @media only screen and (max-width: 779px) {
+            .mnsp-tbl-view {
+                display: none;
+            }
+
+            .mnsp-responsive-view {
+                display: block;
+            }
+
+        }
+
+        .mnsp_context__divider {
+            border-bottom: 1px solid #eeeeee;
+            margin: 10px 0;
+        }
+
+        .filterDiv {
+            left: 3px;
+            top: 26px;
+            height: 230px;
+            overflow: auto;
+            resize: vertical;
+        }
+
+        .ulliscroll {
+            overflow: auto;
+            height: 130px;
+        }
+
+        .tableExtend {
+            resize: vertical;
+            height: 300px;
+        }
+
+        #table_divHt {
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .tableFixHead th {
+            background-color: var(--primary);
+            position: sticky;
+            top: 0;
+            overflow: hidden;
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <div ng-controller="Ledger_nameCtrl" class="container-fluid mt-4" ng-click="dismissMenu($index)">
+        <div class="row  mnsp-bg-primary">
+            <div class="col-sm-12 col-md-12 mt-1 mnsp-tbl-view m-0">
+                <b class="float-left mt-2">Ledgers</b><span class="float-left mt-2" ng-cloak
+                    ng-show="Ledger_nameTotalItems">( {{Ledger_nameTotalItems}} )</span>
+                <button type="button" class="btn btn-outline-light p-1 float-right" data-toggle="title"
+                    tooltip="Click Arror to See More Menu" ng-click="collapseFun()">
+                    <i class="fa fa-angle-double-down pull-right mr-1" ng-cloak ng-show="isCollapsedTable"></i>
+                    <i class="fa fa-angle-double-up pull-right mr-1" ng-hide="isCollapsedTable"></i>
+                </button>
+                <button class="btn btn-outline-light btn-sm ml-1 mr-1 float-right font-sizes" ng-click="refreshList()"
+                    data-toggle="title" tooltip="Refresh"><i class="fa fa-refresh pt-1 pb-1"></i> </button>
+                <button class="btn btn-glass ml-2 float-left" ng-click="addLedgers()" data-toggle="title"
+                    tooltip="Add New Ledger">New... </button>
+
+                <!-- 1. Toggle Button for List/Grid View -->
+                <button class="btn btn-glass ml-2 float-left" ng-click="toggleMainView()" data-toggle="title"
+                    tooltip="{{ (currentView === 'list') ? 'Switch to Grid View' : 'Switch to List View' }}"
+                    ng-class="{'active': currentView === 'list' || currentView === 'grid'}">
+                    <i class="fa"
+                        ng-class="{'fa-th': currentView === 'list' || currentView === 'brief', 'fa-list': currentView === 'grid'}"></i>
+                </button>
+
+                <!-- 2. Button for Brief View -->
+                <button class="btn btn-glass ml-2 float-left" ng-click="setView('brief')" data-toggle="title"
+                    tooltip="Brief View" ng-class="{'active': currentView === 'brief'}">
+                    <i class="fa fa-align-justify"></i>
+                </button>
+
+                <span uib-dropdown on-toggle="toggled(open)" class="p-0 float-left pl-1"
+                    ng-click="$event.stopPropagation()" ng-cloak>
+                    <button uib-dropdown-toggle class="btn btn-glass" data-toggle="title"
+                        tooltip="Filters">Filters</button>
+                    <ul class="dropdown-menu p-3 filterDiv" uib-dropdown-menu aria-labelledby="simple-dropdown"
+                        ng-model="ModelData.items">
+                        <li><input type="search" placeholder="Search here.." class="form-control"
+                                ng-model="selectedFilter"></li>
+                        <li><input type="checkbox" ng-model="selectAll" ng-change="changeSelectAll(selectAll)" /> Select
+                            All</li>
+                        <div class="ulliscroll">
+                            <li ng-repeat="filterRepeat in filterRepeats | filter: selectedFilter"
+                                value="{{filterRepeat.name}}">
+                                <input type="checkbox" class="mr-1" ng-model="defaultCheckbox[filterRepeat.name]"
+                                    ng-change="changeFilter(filterRepeat.name,defaultCheckbox[filterRepeat.name])">{{filterRepeat.name
+                                | underscoreless | titlecase}}
+                            </li>
+                        </div>
+                    </ul>
+                </span>
+                <div class="col-4 col-sm-1 col-md-1 ml-2 float-left">
+                    <input class="form-control page-count mnsp-bg-light mb-1" ng-model="recordsShowing"
+                        ng-change="Ledger_namechangeRecord()" ng-model-options="{ debounce: 500 }" type="number">
+                </div>
+            </div>
+            <div class="col-12 mt-1 mnsp-responsive-view">
+                <div class="row">
+                    <div class="col-6">
+                        <b class="float-left mt-2" tooltip-placement="right" uib-tooltip="Ledgers">Ledgers</b>
+                        <span class="float-left mt-2" ng-cloak ng-show="Ledger_nameTotalItems">(
+                            {{Ledger_nameTotalItems}} )</span>
+                        <div class="col-2 float-left">
+                            <input class="form-control page-count mnsp-bg-light mb-1" ng-model="recordsShowing"
+                                ng-change="changeRecord()" ng-model-options="{ debounce: 500 }" type="number">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="btn btn-outline-light p-1 float-right" data-toggle="title"
+                            tooltip="Click Arror to See More Menu">
+                            <i class="fa fa-angle-double-down pull-right mr-1 pt-1" ng-cloak ng-show="isCollapsedTable"
+                                ng-click="isCollapsedTable = !isCollapsedTable"></i>
+                            <i class="fa fa-angle-double-up pull-right mr-1 pt-1" ng-hide="isCollapsedTable"
+                                ng-click="isCollapsedTable = !isCollapsedTable"></i>
+                        </button>
+                        <button class="btn btn-outline-light btn-sm ml-1 mr-1 float-right font-sizes"
+                            ng-click="refreshList()" data-toggle="title" tooltip="Add"><i
+                                class="fa fa-refresh pt-1 pb-1"></i>
+                        </button>
+                        <span uib-dropdown on-toggle="toggled(open)" class="p-0 float-right pl-1"
+                            ng-click="$event.stopPropagation()" ng-cloak>
+                            <button uib-dropdown-toggle class="btn btn-outline-light btn-sm ml-1"><i
+                                    class="fa fa-ellipsis-v pt-1 pb-1"></i></button>
+                            <ul class="dropdown-menu p-3 filterDiv" uib-dropdown-menu aria-labelledby="simple-dropdown"
+                                ng-model="ModelData.items">
+                                <li class="pt-1 pointer" ng-click="addLedgers()">New</li>
+                                <li class="mnsp_context__divider"></li>
+                                <li><input type="search" placeholder="Search here.." class="form-control"
+                                        ng-model="selectedFilter"></li>
+                                <li><input type="checkbox" ng-model="selectAll"
+                                        ng-change="changeSelectAll(selectAll)" /> Select All</li>
+                                <div class="ulliscroll">
+                                    <li ng-repeat="filterRepeat in filterRepeats | filter: selectedFilter"
+                                        value="{{filterRepeat.name}}">
+                                        <input type="checkbox" class="mr-1"
+                                            ng-model="defaultCheckbox[filterRepeat.name]"
+                                            ng-change="changeFilter(filterRepeat.name,defaultCheckbox[filterRepeat.name])">{{filterRepeat.name
+                                        | underscoreless | titlecase}}
+                                    </li>
+                                </div>
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mnsp-border-primary " uib-collapse="isCollapsedTable">
+            <div class="col-12 col-sm-4 col-md-4 float-left mt-2 mb-2">
+                <ul uib-pagination total-items="Ledger_nameTotalItems" items-per-page="recordsShowing"
+                    ng-model="CurrentPage" max-size="maxpageSize" class="table-pagination pagination-sm"
+                    ng-change="Ledger_namepageChanged()" boundary-link-numbers="true" previous-text="‹" next-text="›"
+                    rotate="false" ng-cloak ng-show="Ledger_nameshowPagination"></ul>
+            </div>
+            <div class="col-sm-2 col-md-2 mb-2 float-left mt-2">
+                <button class="btn-glass" ng-click="openTreeView()"><i class="fa fa-tree"></i> Treeview</button>
+            </div>
+            <div class="col-12 col-sm-6 col-md-6 mt-2 mb-2">
+                <div class="input-group">
+                    <div class="input-group-append">
+                        <select class="form-control" ng-model="selectedColumn" disabled>
+                            <option ng-repeat="filterRepeat in filterRepeats" value="{{filterRepeat.name}}">
+                                {{filterRepeat.name | underscoreless | titlecase}}</option>
+                        </select>
+                    </div>
+                    <input type="search" placeholder="Search here.." class="form-control pt-2"
+                        ng-keypress="GotoMyFunction($event,'globalSearch')" ng-model="Ledger_nameselectedKey">
+                    <div class="input-group-append">
+                        <div class="input-group-text mnsp-bg-primary pointer"
+                            ng-click="searchSelected(selectedColumn,selectedKey)" data-toggle="title" tooltip="Search">
+                            <i class="fa fa-search"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-2" width="100">
+            <!-- LIST VIEW (TABLE) -->
+            <div class="col-sm-12 col-md-12 text-nowrap mnsp-table-view" ng-cloak ng-show="currentView === 'list'"
+                id="table_divHt">
+                <div class="row mt-3" ng-cloak ng-show="showMessage">
+                    <div class="col-md-4"></div>
+                    <div class="col-md-4 mnsp-bg-light pt-2 pb-2">
+                        <h5 class="text-center">No records found</h5>
+                        <h6 class="text-center">Please create New records</h6>
+                    </div>
+                    <div class="col-md-4"></div>
+                </div>
+                <div class="row mt-2" width="100" ng-cloak ng-show="Ledger_nametableData[0]">
+                    <div class="col-sm-12 col-md-12 text-no-wrap">
+                        <table class="table table-striped " style="overflow-x:auto;">
+                            <thead class="mnsp-bg-tertiary tableFixHead">
+                                <tr class="text-center">
+                                    <!-- DRAG & DROP: STEP 4 of 5 -> Add the Table Header for the drag handle -->
+                                    <th style="width: 30px;">Drag</th>
+                                    <th ng-cloak ng-show="defaultCheckbox['edit']">View</th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['slno']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'slno'; sortReverse = !sortReverse">
+                                            Slno
+                                            <span ng-cloak ng-show="sortType == 'slno' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'slno' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.slno" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['code']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'code'; sortReverse = !sortReverse">
+                                            Code
+                                            <span ng-cloak ng-show="sortType == 'code' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'code' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.code" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['name']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'name'; sortReverse = !sortReverse">
+                                            Name
+                                            <span ng-cloak ng-show="sortType == 'name' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'name' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.name" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['is_cheque_print']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'is_cheque_print'; sortReverse = !sortReverse">
+                                            Is Cheque Print
+                                            <span ng-cloak ng-show="sortType == 'is_cheque_print' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'is_cheque_print' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.is_cheque_print"
+                                            autocomplete="off" align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['is_bank']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'is_bank'; sortReverse = !sortReverse">
+                                            Is Bank
+                                            <span ng-cloak ng-show="sortType == 'is_bank' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'is_bank' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.is_bank" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['is_make']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'is_make'; sortReverse = !sortReverse">
+                                            Is Make
+                                            <span ng-cloak ng-show="sortType == 'is_make' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'is_make' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.is_make" autocomplete="off"
+                                            align="center">
+                                    </th>
+
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['created_by']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'created_by'; sortReverse = !sortReverse">
+                                            Created By
+                                            <span ng-cloak ng-show="sortType == 'created_by' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'created_by' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.created_by" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['created_at']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'created_at'; sortReverse = !sortReverse">
+                                            Created At
+                                            <span ng-cloak ng-show="sortType == 'created_at' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'created_at' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.created_at" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['updated_by']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'updated_by'; sortReverse = !sortReverse">
+                                            Updated By
+                                            <span ng-cloak ng-show="sortType == 'updated_by' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'updated_by' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.updated_by" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                    <th scope="col" ng-cloak ng-show="defaultCheckbox['updated_on']"><a href="#"
+                                            class=" pt-1 pb-1 text-light"
+                                            ng-click="sortType = 'updated_on'; sortReverse = !sortReverse">
+                                            Updated At
+                                            <span ng-cloak ng-show="sortType == 'updated_on' && !sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'updated_on' && sortReverse"><i
+                                                    class=" pt-1 pb-1 fa fa-arrow-up"
+                                                    aria-hidden="true"></i></span></a><br>
+                                        <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"
+                                            placeholder="" name="search" ng-model="search.updated_on" autocomplete="off"
+                                            align="center">
+                                    </th>
+                                </tr>
+                            </thead>
+                            <!-- DRAG & DROP: STEP 4 of 5 -> Add dnd-list attribute to the tbody tag -->
+                            <tbody dnd-list="Ledger_nametableData">
+                                <!-- DRAG & DROP: STEP 4 of 5 -> Add dnd attributes to the tr tag -->
+                                <tr ng-repeat="item in resultValue = ( Ledger_nametableData |  filter: search | orderBy:sortType:sortReverse)"
+                                    ng-class="{'table-row-light': selectedtblRow == $index}" dnd-draggable="item"
+                                    dnd-moved="Ledger_nametableData.splice($index, 1)" dnd-effect-allowed="move">
+
+                                    <!-- DRAG & DROP: STEP 4 of 5 -> Add the new cell for the drag handle icon -->
+                                    <td style="cursor: move;">
+                                        <i class="fa fa-arrows"></i>
+                                    </td>
+
+                                    <td ng-click="$event.stopPropagation()" ng-cloak ng-show="defaultCheckbox['edit']">
+                                        <button class="btn mnsp-btn-outline-secondary btn-sm"
+                                            ng-click="toggleTableMenu(item, $index)" tooltip-placement="right"
+                                            ng-hide="item.code == 'IZFKGS'" uib-tooltip="Record Operations"><i
+                                                class="fa fa-ellipsis-v"></i></button>
+                                        <ul class="mnsp-table-options no-points" ng-cloak ng-show="item.menutoggle">
+                                            <li ng-repeat="m in menuOpt"
+                                                class="mnsp-table-options-list pointer {{m.class_menu}}"
+                                                ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}"
+                                                ng-click="callFunction(m.PlanOfAction,m,item)"
+                                                ng-disabled="m.Enable == false" ng-if="m.Visible"
+                                                tooltip-placement="top" uib-tooltip="{{m.tooltip}}"><i
+                                                    class="{{m.icon}}"></i> {{m.MenuName}} <i
+                                                    class="{{m.MenuIcon}} pull-right"></i>
+                                            </li>
+                                        </ul>
+                                    </td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['slno']">{{item.slno}}
+                                    </td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['code']">{{item.code}}
+                                    </td>
+                                    <td class="" ng-cloak ng-show="defaultCheckbox['name']">{{item.name}}</td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['is_cheque_print']">
+                                        {{item.is_cheque_print}}</td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['is_bank']">
+                                        {{item.is_bank}}</td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['is_make']">
+                                        {{item.is_make}}</td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['created_by']">
+                                        {{item.created_by}}</td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['created_at']">
+                                        {{item.created_at}}</td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['updated_by']">
+                                        {{item.updated_by}}</td>
+                                    <td class="text-center" ng-cloak ng-show="defaultCheckbox['updated_on']">
+                                        {{item.updated_on}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GRID (CARD) VIEW -->
+            <div class="col-12" ng-cloak ng-show="currentView === 'grid'">
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <input class="form-control" name="globalGridSearch" ng-model="search"
+                            placeholder="Global Search" tooltip-placement="left" uib-tooltip="Global Search" />
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <!-- Grid Item -->
+                    <div class="col-xl-3 col-lg-4 col-md-6 mb-3 card-shake"
+                        ng-repeat="item in resultValue = ( Ledger_nametableData | filter: search | orderBy:sortType:sortReverse )">
+                        <div class="card h-100 mnsp-border-primary">
+                            <div class="card-header mnsp-bg-primary p-2">
+                                <strong class="card-title text-light" style="font-size: 0.9rem;"
+                                    title="{{item.name}}">{{item.name | limitTo:25}}</strong>
+                                <div class="float-right" ng-click="$event.stopPropagation()">
+                                    <button class="btn mnsp-btn-outline-secondary btn-sm py-0 px-1"
+                                        ng-click="toggleGridMenu(item, $index)" tooltip-placement="left"
+                                        ng-hide="item.code == 'IZFKGS'" uib-tooltip="Record Operations">
+                                        <i class="fa fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="mnsp-grid-options no-points" ng-cloak ng-show="item.menugridtoggle">
+                                        <li ng-repeat="m in menuOpt"
+                                            class="mnsp-table-options-list pointer {{m.class_menu}}"
+                                            ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}"
+                                            ng-click="callFunction(m.PlanOfAction, m, item)"
+                                            ng-disabled="m.Enable == false" ng-if="m.Visible" tooltip-placement="top"
+                                            uib-tooltip="{{m.tooltip}}">
+                                            <i class="{{m.icon}}"></i>&nbsp; {{m.MenuName}} <i
+                                                class="{{m.MenuIcon}} pull-right"></i>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body p-2">
+                                <p class="card-text mb-1" style="font-size: 0.85rem;"><strong>Code:</strong>
+                                    {{item.code}}</p>
+                                <p class="card-text mb-1" style="font-size: 0.85rem;"><strong>Created:</strong>
+                                    {{item.created_at}} by {{item.created_by}}</p>
+                            </div>
+                            <div class="card-footer p-1 text-muted" style="font-size: 0.75rem;">
+                                <strong>Bank:</strong> {{item.is_bank}} | <strong>Cheque Print:</strong>
+                                {{item.is_cheque_print}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BRIEF TICKET VIEW (RESPONSIVE) -->
+            <div class="col-12" ng-cloak ng-show="currentView === 'brief'">
+                <input class="form-control" name="globalSearch" ng-model="search" placeholder="Global Search"
+                    tooltip-placement="left" uib-tooltip="Global Search" />
+                <div class="row mnsp-border mt-1"
+                    ng-repeat="item in resultValue = ( Ledger_nametableData | filter: search | orderBy:sortType:sortReverse )"
+                    ng-cloak>
+                    <div class=" pt-1 pb-1 col-5 mnsp-bg-primary">
+                        <p class="mb-0"><b>SINo</b></p>
+                    </div>
+                    <div class=" pt-1 pb-1 col-7 mnsp-bg-primary">
+                        <div class="pull-left">
+                            <p class="mb-0"> : {{item.slno}}</p>
+                        </div>
+                        <div class="pull-right" ng-click="$event.stopPropagation()">
+                            <button class="btn mnsp-btn-outline-secondary btn-sm" ng-click="toggleGridMenu(item,$index)"
+                                tooltip-placement="left" uib-tooltip="Record Operations"><i
+                                    class="fa fa-ellipsis-v"></i></button>
+                            <ul class="mnsp-grid-options no-points" ng-cloak ng-show="item.menugridtoggle">
+                                <li ng-repeat="m in menuOpt" class="mnsp-table-options-list pointer {{m.class_menu}}"
+                                    ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}"
+                                    ng-click="callFunction(m.PlanOfAction,m,item)" ng-disabled="m.Enable == false"
+                                    ng-if="m.Visible" tooltip-placement="top" uib-tooltip="{{m.tooltip}}"><i
+                                        class="{{m.icon}}"></i> {{m.MenuName}} <i class="{{m.MenuIcon}} pull-right"></i>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-5">
+                        <p class="mb-0"><b>Name</b></p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-7">
+                        <p class="mb-0"> : {{item.name}}</p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-5">
+                        <p class="mb-0"><b>Created By</b></p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-7">
+                        <p class="mb-0"> : {{item.created_by}}</p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-5">
+                        <p class="mb-0"><b>Created At</b></p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-7">
+                        <p class="mb-0"> : {{item.created_at}}</p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-5">
+                        <p class="mb-0"><b>Updated By</b></p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-7">
+                        <p class="mb-0"> : {{item.updated_by}}</p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-5">
+                        <p class="mb-0"><b>Updated At</b></p>
+                    </div>
+                    <div class=" mnsp-border-top pt-1 pb-1 col-7">
+                        <p class="mb-0"> : {{item.updated_on}}</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script src="MockData/js/ledger.js"></script>
+    <script language="javascript" type="text/javascript">
+        var sidebar = document.getElementById("table_divHt");
+        if (sidebar) {
+            sidebar.style.height = window.innerHeight - (45 + 100 + 80) + "px";
+            window.onresize = function () {
+                var sidebar = document.getElementById("table_divHt");
+                if (sidebar) sidebar.style.height = window.innerHeight - (45 + 100 + 80) + "px";
+            }
+        }
+    </script>
+    <script>
+        app.controller("Ledger_nameCtrl", ['$scope', 'server', '$uibModal', '$rootScope', function ($scope, server, $uibModal, $rootScope) {
+            // === UNIFIED VIEW MANAGEMENT LOGIC (FINAL) ===
+            $scope.currentView = 'list';
+            $scope.lastMainView = 'list'; // This will remember 'list' or 'grid'
+
+            $scope.setView = function (viewName) {
+                $scope.currentView = viewName;
+                if (viewName === 'list' || viewName === 'grid') {
+                    $scope.lastMainView = viewName;
+                }
+            };
+
+            $scope.toggleMainView = function () {
+                if ($scope.lastMainView === 'list') {
+                    $scope.setView('grid');
+                } else {
+                    $scope.setView('list');
+                }
+            };
+            // === END LOGIC ===
+
+            var Details = (typeof Details !== "undefined") ? Details : { is_access: "Edit" };
+            if (Details.is_access) {
+                $rootScope.is_access = Details.is_access;
+                if ($rootScope.is_access == "View" || $rootScope.is_access == "Add") {
+                    $scope.viewOpt = true;
+                    $scope.editOpt = false;
+                    $scope.delOpt = false;
+                }
+                else if ($rootScope.is_access == "Edit") {
+                    $scope.viewOpt = true;
+                    $scope.editOpt = true;
+                    $scope.delOpt = false;
+                }
+                else if ($rootScope.is_access == "Delete") {
+                    $scope.viewOpt = true;
+                    $scope.editOpt = true;
+                    $scope.delOpt = true;
+                }
+            }
+            $scope.isCollapsedTable = false;
+            $scope.filterRepeats = {};
+
+            $scope.defaultCheckbox = {};
+            $scope.collapseFun = function () {
+
+                if ($scope.isCollapsedTable == true) {
+                    var sidebar = document.getElementById("table_divHt");
+                    if (sidebar) sidebar.style.height = window.innerHeight - (45 + 100 + 80) + "px";
+
+                    window.onresize = function () {
+                        var sidebar = document.getElementById("table_divHt");
+                        if (sidebar) sidebar.style.height = window.innerHeight - (45 + 100 + 80) + "px";
+                    };
+                }
+                else {
+                    var sidebar = document.getElementById("table_divHt");
+                    if (sidebar) sidebar.style.height = window.innerHeight - (45 + 79 + 30) + "px";
+
+                    window.onresize = function () {
+                        var sidebar = document.getElementById("table_divHt");
+                        if (sidebar) sidebar.style.height = window.innerHeight - (45 + 79 + 30) + "px";
+                    };
+                }
+                this.isCollapsedTable = !this.isCollapsedTable;
+            }
+            $scope.GotoMyFunction = function (t, goto_callback) {
+                if (event.which === 13) {
+                    if (goto_callback === 'globalSearch') {
+                        $scope.searchSelected();
+                    }
+                }
+            }
+            $scope.filterRepeats = [
+                { name: 'slno', id: 'id_slno', default: true, multiple: 'and' },
+                { name: 'code', id: 'id_code', default: false, multiple: 'and' },
+                { name: 'name', id: 'id_name', default: true, multiple: 'and' },
+                { name: 'is_cheque_print', id: 'id_is_cheque_print', default: false, multiple: 'and' },
+                { name: 'is_bank', id: 'id_is_bank', default: false, multiple: 'and' },
+                { name: 'is_make', id: 'id_is_make', default: false, multiple: 'and' },
+                { name: 'created_by', default: true },
+                { name: 'created_at', default: true },
+                { name: 'updated_by', default: true },
+                { name: 'updated_on', default: true },
+                { name: 'edit', default: true }
+            ];
+            angular.forEach($scope.filterRepeats, function (value, key) {
+                if (value.default) {
+                    $scope.defaultCheckbox[value.name] = true;
+                }
+            });
+            $scope.ModelData = [];
+            angular.forEach($scope.filterRepeats, function (value, key) {
+                $scope.ModelData[key] = true;
+            });
+
+
+            $scope.rowHighlight = function (num) {
+                $scope.selectedtblRow = num;
+            }
+
+            $scope.changeSelectAll = function (type) {
+                angular.forEach($scope.filterRepeats, function (value, key) {
+                    if (type == true) {
+                        $scope.ModelData[key] = true;
+                    }
+                    else {
+                        $scope.ModelData[key] = false;
+                    }
+                });
+                $scope.defaultCheckbox['slno'] = type;
+                $scope.defaultCheckbox['code'] = type;
+                $scope.defaultCheckbox['name'] = type;
+                $scope.defaultCheckbox['is_cheque_print'] = type;
+                $scope.defaultCheckbox['is_bank'] = type;
+                $scope.defaultCheckbox['is_make'] = type; $scope.defaultCheckbox['created_by'] = type;
+                $scope.defaultCheckbox['created_at'] = type;
+                $scope.defaultCheckbox['updated_by'] = type;
+                $scope.defaultCheckbox['updated_on'] = type;
+                $scope.defaultCheckbox['edit'] = type;
+            }
+
+            $scope.recordsShowing = 25;
+            $scope.itemsperPage = 25;
+            $scope.maxpageSize = 5;
+            $scope.CurrentPage = 1;
+            $scope.sr = 0;
+            $scope.er = $scope.recordsShowing;
+            $scope.Ledger_nameselectedKey = "";
+            $scope.selectedColumn = $scope.filterRepeats[2].name;
+
+
+            $scope.ledgerloadModalList = function (data) {
+                $rootScope.ShowLoader = true;
+                setTimeout(function () {
+                    $scope.$apply(function () {
+                        var response = { data: mockLedger };
+                        if (response.data.success === true) {
+                            if (response.data.content.Result == true) {
+                                $rootScope.ShowLoader = false;
+                                $scope.Ledger_nametableData = response.data.content.Data.list;
+                                if ($scope.Ledger_nametableData && $scope.Ledger_nametableData.length > 0) {
+                                    $scope.tableColumns = Object.keys($scope.Ledger_nametableData[0]);
+                                }
+                                if ($scope.Ledger_nametableData) {
+                                    if ($scope.Ledger_nametableData.length >= $scope.recordsShowing) {
+                                        $scope.Ledger_nameshowPagination = true;
+                                    }
+                                }
+                                if ($scope.Ledger_nametableData) {
+                                    $scope.Ledger_nameTotalItems = response.data.content.rec_count;
+                                }
+                                $scope.showMessage = false;
+                            }
+                            else {
+                                $rootScope.ShowLoader = false;
+                                notify(false, response.data.content.Message);
+                                $scope.Ledger_nametableData = [];
+                                $scope.showMessage = true;
+                            }
+                        }
+                        else {
+                            $rootScope.ShowLoader = false;
+                            //notify(false,"Server is not processing the Request. Please Try Again .!");
+                        }
+                    });
+                }, 100);
+            };
+
+            $scope.par = {
+                starting_record: $scope.sr,
+                no_of_records: $scope.er,
+                key: $scope.Ledger_nameselectedKey
+            };
+            $scope.ledgerloadModalList($scope.par);
+
+
+            $scope.searchSelected = function () {
+                $scope.par = {
+                    starting_record: $scope.sr,
+                    no_of_records: $scope.er,
+                    key: $scope.Ledger_nameselectedKey
+                };
+                $scope.ledgerloadModalList($scope.par);
+            }
+
+            $scope.refreshList = function () {
+                $scope.searchSelected();
+            }
+
+            $scope.Ledger_namechangeRecord = function () {
+                if ($scope.recordsShowing > 0) {
+                    $scope.sr = 0;
+                    $scope.er = $scope.recordsShowing;
+                    $scope.par = {
+                        starting_record: $scope.sr,
+                        no_of_records: $scope.er,
+                        key: $scope.Ledger_nameselectedKey
+                    };
+                    $scope.ledgerloadModalList($scope.par);
+                }
+            }
+
+            $scope.Ledger_namepageChanged = function () {
+                if ($scope.CurrentPage > 1) {
+                    $scope.sr = ($scope.CurrentPage * $scope.er) - $scope.er;
+                    $scope.er = $scope.er;
+                    $scope.par = {
+                        starting_record: $scope.sr,
+                        no_of_records: $scope.er,
+                        key: $scope.Ledger_nameselectedKey
+                    };
+                    $scope.ledgerloadModalList($scope.par);
+                }
+                else if ($scope.CurrentPage === 1) {
+                    $scope.sr = 0;
+                    $scope.er = $scope.recordsShowing;
+                    $scope.par = {
+                        starting_record: $scope.sr,
+                        no_of_records: $scope.er,
+                        key: $scope.Ledger_nameselectedKey
+                    };
+                    $scope.ledgerloadModalList($scope.par);
+                }
+                else {
+                    $scope.sr = $scope.sr - $scope.er;
+                    $scope.er = $scope.recordsShowing;
+                    $scope.par = {
+                        starting_record: $scope.sr,
+                        no_of_records: $scope.er,
+                        key: $scope.Ledger_nameselectedKey
+                    };
+                    $scope.ledgerloadModalList($scope.par);
+                }
+            };
+
+            $scope.deleteLedger_nameRecord = function (code) {
+                purta_prompt("Do You Want to Delete ?", function () {
+                    $rootScope.ShowLoader = true;
+                    server.upload("k_ledgers_api/delete_Ledger_name", { code: code, is_deleted: '1' }, function (response) {
+                        if (response.data.success === true) {
+                            if (response.data.content.Result == true) {
+                                $rootScope.ShowLoader = false;
+                                notify(true, response.data.content.Message);
+                                $scope.ledgerloadModalList($scope.par);
+                            }
+                            else {
+                                $rootScope.ShowLoader = false;
+                                notify(false, response.data.content.Message);
+                                $scope.ledgerloadModalList($scope.par);
+                            }
+                        }
+                        else {
+                            $rootScope.ShowLoader = false;
+                            //notify(false,"Server is not processing the Request. Please Try Again .!");
+                        }
+                    }, function (data) {
+                        $rootScope.ShowLoader = false;
+                        //notify(false,"Server is not responding .Please try again.!");
+                    });
+                });
+            }
+
+            $scope.addLedgers = function (code, data) {
+                $uibModal.open({
+                    templateUrl: "ledgerEntries.html",
+                    controller: "ledgerEntriesCtrl",
+                    backdrop: 'static',
+                    keyboard: false,
+                    scope: $scope,
+                    size: 'lg',
+                    resolve: {
+                        items: function () {
+                            return {
+                                code: code,
+                                data: data
+                            };
+                        }
+                    }
+                }).result.catch(function (res) {
+                    if (!(res === 'cancel' || res === 'escape key press')) {
+                    }
+                });
+            }
+
+            $scope.openTreeView = function (code) {
+                $uibModal.open({
+                    templateUrl: "treeView.html",
+                    controller: "treeViewCtrl",
+                    backdrop: 'static',
+                    keyboard: false,
+                    scope: $scope,
+                    size: 'lg',
+                    resolve: {
+                        items: function () {
+                            return {
+                                code: code
+                            };
+                        }
+                    }
+                }).result.catch(function (res) {
+                    if (!(res === 'cancel' || res === 'escape key press')) {
+                    }
+                });
+            }
+
+            $scope.callFunction = function (func, opt, data) {
+                $scope.dismissMenu();
+                if (opt.Enable == true) {
+                    if (func == "view") {
+                        $scope.addLedgers(data.code);
+                    }
+                    else if (func == "edit") {
+                        $scope.addLedgers(data.code);
+                    }
+                    else if (func == "delete") {
+                        $scope.deleteLedger_nameRecord(data.code);
+                    }
+                }
+
+            }
+
+            $scope.tableRow = [];
+
+            $scope.tblArrMen = [];
+            $scope.toggleTableMenu = function (item, index) {
+                $scope.selectedtblRow = index;
+                $scope.tblArrMen.push(index);
+
+                if ($scope.tblArrMen[0] == $scope.tblArrMen[1]) {
+                    item.menutoggle = !item.menutoggle;
+                    $scope.tableRow.menutoggle = true;
+                    $scope.tblArrMen = [];
+                }
+                else if ($scope.tblArrMen[1] == index) {
+                    item.menutoggle = !item.menutoggle;
+                    $scope.tableRow.menutoggle = false;
+                    $scope.tblArrMen = [];
+                }
+                else {
+                    item.menutoggle = !item.menutoggle;
+                    $scope.tableRow.menutoggle = false;
+                }
+
+                $scope.tableRow = {};
+                $scope.tableRow = item;
+            }
+            $scope.toggleGridMenu = function (item, index) {
+                $scope.tblArrMen.push(index);
+
+                if ($scope.tblArrMen[0] == $scope.tblArrMen[1]) {
+                    item.menugridtoggle = !item.menugridtoggle;
+                    $scope.tableRow.menugridtoggle = true;
+                    $scope.tblArrMen = [];
+                }
+                else if ($scope.tblArrMen[1] == index) {
+                    item.menugridtoggle = !item.menugridtoggle;
+                    $scope.tableRow.menugridtoggle = false;
+                    $scope.tblArrMen = [];
+                }
+                else {
+                    item.menugridtoggle = !item.menugridtoggle;
+                    $scope.tableRow.menugridtoggle = false;
+                }
+
+                $scope.tableRow = {};
+                $scope.tableRow = item;
+            }
+            $scope.dismissMenu = function () {
+                $scope.tableRow.menutoggle = false;
+                $scope.tableRow.menugridtoggle = false;
+            }
+
+            $scope.menuOpt = [
+                {
+                    icon: 'fa fa-eye',
+                    MenuName: 'View',
+                    MenuIcon: '',
+                    MoreMenu: '',
+                    Selected: '',
+                    PlanOfAction: 'view',
+                    Enable: $scope.viewOpt,
+                    Visible: $scope.viewOpt,
+                    MoreMenuDet: {},
+                    class_menu: "mnsp-bg-hover-light",
+                    id: "",
+                    parentId: "",
+                    tooltip: "View Record",
+                    divider: true,
+                },
+                {
+                    icon: 'fa fa-pencil',
+                    MenuName: 'Edit',
+                    MenuIcon: '',
+                    MoreMenu: '',
+                    Selected: '',
+                    PlanOfAction: 'edit',
+                    Enable: $scope.editOpt,
+                    Visible: $scope.editOpt,
+                    MoreMenuDet: {},
+                    class_menu: "mnsp-bg-hover-light",
+                    id: "",
+                    parentId: "",
+                    tooltip: "Edit Record",
+                    divider: true,
+                },
+                {
+                    icon: 'fa fa-trash',
+                    MenuName: 'Remove',
+                    MenuIcon: '',
+                    MoreMenu: '',
+                    Selected: '',
+                    PlanOfAction: 'delete',
+                    Enable: $scope.delOpt,
+                    Visible: $scope.delOpt,
+                    MoreMenuDet: {},
+                    class_menu: "mnsp-bg-hover-light",
+                    id: "",
+                    parentId: "",
+                    tooltip: "Delete Record",
+                    divider: false,
+                }
+            ]
+        }]);
+    </script>
+
+
+
+</body>
+
+</html>

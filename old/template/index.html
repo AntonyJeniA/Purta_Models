@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNSP Admin Dashboard</title>
+    <!-- CSS Dependencies -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/modern-theme.css" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: #f4f5f7;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .app-header {
+            height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1050;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .header-logo img {
+            max-height: 45px;
+            width: auto;
+            max-width: 300px;
+            object-fit: contain;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            height: 100%;
+        }
+
+        .header-logout-btn {
+            background: transparent;
+            border: none;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-logout-btn:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .app-main {
+            display: flex;
+            flex: 1;
+            width: 100%;
+            height: calc(100vh - 70px);
+            overflow: hidden;
+        }
+
+        .app-sidebar {
+            width: 260px;
+            min-width: 260px;
+            height: 100%;
+            background: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.02);
+            z-index: 100;
+        }
+
+        .sidebar-menu {
+            padding: 10px 0 20px 0;
+            list-style: none;
+            margin: 0;
+            width: 100%;
+        }
+
+        .menu-category {
+            padding: 16px 24px 8px 24px;
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #9ca3af;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .menu-item {
+            padding: 10px 24px 10px 44px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4b5563;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-item.no-icon {
+            padding-left: 54px;
+        }
+
+        .menu-item:hover {
+            background: #f3f4f6;
+            color: #5a4fcf;
+        }
+
+        .menu-item.active {
+            background: rgba(90, 79, 207, 0.1);
+            color: #5a4fcf;
+            border-right: 3px solid #5a4fcf;
+            font-weight: 600;
+        }
+
+        .app-content {
+            flex: 1;
+            height: 100%;
+            width: calc(100% - 260px);
+            display: flex;
+            flex-direction: column;
+            background-color: #f4f5f7;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="header-logo">
+                <img id="app-logo-img" src="https://purtainet.com/khaam_assets/data/master_logos/lng_449.png" alt="MNSP Logo">
+            </div>
+        </div>
+        <div class="header-right">
+            <button onclick="logout()" class="header-logout-btn">
+                <i class="fa fa-power-off" style="font-size: 1.1rem;"></i> Logout
+            </button>
+        </div>
+    </header>
+
+    <div class="app-main">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <ul id="sidebar-menu" class="sidebar-menu">
+                <!-- Dynamically loaded from menus.json -->
+            </ul>
+        </aside>
+
+        <!-- Main Content iFrame -->
+        <main class="app-content">
+            <iframe id="main-content-frame" name="main-content-frame" src="MasterWorktypes.html" style="width: 100%; height: 100%; border: none; background-color: #f4f5f7;"></iframe>
+        </main>
+    </div>
+
+        <!-- Sidebar Menu Logic -->
+    <script>
+        async function fetchMenus() {
+            try {
+                const res = await fetch('menus.json' + '?v=' + Date.now());
+                const data = await res.json();
+                
+                if (data.success) {
+                    const list = document.getElementById('sidebar-menu');
+                    list.innerHTML = '';
+                    
+                    const urlParams = new URLSearchParams(window.location.search);
+                    let activeController = urlParams.get('page');
+                    if (!activeController) { activeController = 'MasterWorktypes'; }
+
+                    data.content.forEach((category, index) => {
+                        if (category.category) {
+                            const catHeader = document.createElement('li');
+                            catHeader.className = 'menu-category';
+                            catHeader.style.cursor = 'pointer';
+                            catHeader.innerHTML = `<div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                                <span><i class="fa ${category.icon || 'fa-folder'} mr-2"></i> ${category.category}</span>
+                                <i class="fa fa-angle-down" id="caret-${index}" style="transition: transform 0.2s;"></i>
+                            </div>`;
+                            
+                            const subMenu = document.createElement('ul');
+                            subMenu.id = 'submenu-' + index;
+                            subMenu.style.listStyle = 'none';
+                            subMenu.style.paddingLeft = '0';
+                            subMenu.style.display = 'block';
+                            
+                            if (category.items) {
+                                category.items.forEach(menu => {
+                                    const li = document.createElement('li');
+                                    li.className = 'menu-item no-icon';
+                                    li.innerHTML = `<span>${menu.name}</span>`;
+                                    
+                                    if (menu.controller.toLowerCase() === activeController.toLowerCase()) {
+                                        li.classList.add('active');
+                                        document.title = menu.name + ' - MNSP';
+                                    }
+                                    
+                                    li.onclick = (e) => {
+                                        e.stopPropagation();
+                                        document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+                                        li.classList.add('active');
+                                        document.title = menu.name + ' - MNSP';
+                                        history.pushState({page: menu.controller}, menu.name, '?page=' + menu.controller);
+                                        document.getElementById('main-content-frame').src = menu.controller + '.html';
+                                    };
+                                    subMenu.appendChild(li);
+                                });
+                            }
+                            
+                            catHeader.onclick = () => {
+                                if (subMenu.style.display === 'none') {
+                                    subMenu.style.display = 'block';
+                                    document.getElementById('caret-' + index).style.transform = 'rotate(0deg)';
+                                } else {
+                                    subMenu.style.display = 'none';
+                                    document.getElementById('caret-' + index).style.transform = 'rotate(-90deg)';
+                                }
+                            };
+                            
+                            list.appendChild(catHeader);
+                            list.appendChild(subMenu);
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Error fetching menus:', e);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('mnsp_auth_token');
+            localStorage.removeItem('mnsp_user');
+            window.location.href = 'login.html';
+        }
+
+        window.addEventListener('popstate', (e) => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeController = urlParams.get('page') || 'MasterWorktypes';
+            document.getElementById('main-content-frame').src = activeController + '.html';
+            fetchMenus();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check authentication
+            const token = localStorage.getItem('mnsp_auth_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeController = urlParams.get('page') || 'MasterWorktypes';
+            document.getElementById('main-content-frame').src = activeController + '.html';
+            fetchMenus();
+        });
+    </script>
+</body>
+</html>

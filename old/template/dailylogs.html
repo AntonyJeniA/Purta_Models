@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Log</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/slateblue.css" rel="stylesheet">
+    <link href="theme/modern-theme.css" rel="stylesheet">
+    <script src="js/angular.min.js"></script>
+
+    <link href="css/iziToast.css" rel="stylesheet">
+    <link href="css/select.css" rel="stylesheet">
+    <link href="css/selectize.default.css" rel="stylesheet">
+    <script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+    <script src="js/iziToast.js"></script>
+    <script src="js/select.js"></script>
+    <link href="css/angular-moment-picker.min.css" rel="stylesheet">
+    <script src="js/moment-with-locales.js"></script>
+    <script src="js/angular-moment-picker.min.js"></script>
+
+    <!-- Premium Typography & Icons -->
+    <link rel="stylesheet" href="userguide/css/outfit.css">
+    <link rel="stylesheet" href="userguide/css/font_awesome.css">
+    <link rel="stylesheet" href="userguide/css/material_icons.css">
+
+    <!-- UGT Core Styles -->
+    <link rel="stylesheet" href="userguide/css/ugt.css">
+
+    <script>
+        var app = angular.module('app', ['ui.bootstrap', 'ui.select', 'moment-picker']);
+        var app_path = "";
+        
+        function purta_prompt(q,y){if(confirm(q))y();}
+        function notify(s,m){
+            if(typeof iziToast !== 'undefined') {
+                iziToast[s ? 'success' : 'error']({ title: s ? 'Success' : 'Error', message: m, position: 'topRight' });
+            } else {
+                alert(m);
+            }
+        }
+        
+        app.factory('server', function($http,$rootScope){
+            var service = {};
+            service.upload = function(url,data,success,error){
+                $rootScope.ShowLoader = true;
+                $http.post(app_path + url+"?format=json",data).then(
+                    function(response){
+                        $rootScope.ShowLoader = false;
+                        success(response);
+                    },function(response){
+                        $rootScope.ShowLoader = false;
+                        if(error) error(response);
+                        console.error('http','post',response);
+                    });
+            };
+            return service;
+        });
+
+        app.filter('underscoreless', function () { return function (text) { return text ? text.replace(/_/g, ' ') : text; }; });
+        app.filter('titlecase', function () { return function (text) { return text ? text.charAt(0).toUpperCase() + text.slice(1) : text; }; });
+    </script>
+    <style>
+        /* Fix for detached icons in input-group caused by modern-theme !important borders */
+        .input-group > .input-group-prepend > .input-group-text {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            border-right: none !important;
+        }
+        .input-group > .form-control {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+        }
+        .input-group > .input-group-append > .input-group-text {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            border-left: none !important;
+        }
+        
+        /* Floating label refinements */
+        .floating-label-group > label {
+            color: #5a4fcf !important; /* Premium brand color */
+            font-size: 0.85rem !important;
+            z-index: 5 !important;
+            background: #ffffff !important;
+            padding: 0 4px !important;
+            top: -10px !important;
+            left: 50px !important;
+            font-weight: 600 !important;
+        }
+
+        /* Fix for Form Page Scrolling & Height */
+        .mnsp-table-wrapper-card {
+            height: auto !important; /* Override table-specific height */
+            min-height: auto !important;
+            margin-bottom: 50px !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05) !important;
+        }
+
+        .mnsp_sub_main_container {
+            overflow-y: auto !important;
+            height: calc(100vh - 20px) !important;
+        }
+
+        /* Button Premiumization */
+        .dailyLogButtonStart {
+            background: linear-gradient(135deg, #5a4fcf 0%, #7163cf 100%) !important;
+            color: white !important;
+            border: none !important;
+            padding: 10px 30px !important;
+            border-radius: 20px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 4px 15px rgba(90, 79, 207, 0.3) !important;
+        }
+        .dailyLogButton {
+            padding: 10px 30px !important;
+            border-radius: 20px !important;
+            font-weight: 600 !important;
+        }
+    </style>
+</head>
+
+<body ng-app="app" ng-cloak>
+    <!-- User Guided Tour Configuration -->
+    <script>window.UGT_PROJECT_CODE = 'Daily_log_01';</script>
+
+    <style>
+        .input-group {
+            gap: 0 !important;
+        }
+        .input-group > .input-group-prepend, .input-group > .input-group-append {
+            display: flex !important;
+        }
+        .input-group > .form-control {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 0 !important;
+            padding-left: 15px !important;
+            font-size: 0.95rem !important;
+            height: 48px !important;
+            transition: all 0.2s ease !important;
+        }
+        .input-group > .form-control:focus {
+            z-index: 5 !important;
+            border-color: #5a4fcf !important;
+            box-shadow: 0 0 0 4px rgba(90, 79, 207, 0.1) !important;
+            outline: none !important;
+        }
+        .input-group > .input-group-prepend > .input-group-text {
+            border: 1px solid #9ca3af !important;
+            border-radius: 0 !important;
+            border-right: none !important;
+            background-color: #f9fafb !important;
+            width: 45px;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: 100% !important;
+        }
+        .input-group > .input-group-append {
+            margin-left: -1px !important;
+            z-index: 4;
+            display: flex !important;
+            border: 1px solid #9ca3af !important;
+            border-left: none !important;
+            border-radius: 0 !important;
+            background-color: #f9fafb !important;
+            overflow: hidden !important;
+        }
+        .input-group > .input-group-append > .input-group-text {
+            border: none !important;
+            background-color: transparent !important;
+            color: #374151 !important;
+            width: 45px;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: 100% !important;
+        }
+        /* Only remove right border of input if it has an append sibling */
+        .input-group > .form-control:not(:last-child):not(textarea) {
+            border-right: none !important;
+            border-radius: 0 !important;
+        }
+        /* Premium Focus State */
+        .input-group > .form-control:focus {
+            z-index: 5 !important;
+            border-color: #5a4fcf !important;
+            box-shadow: 0 0 0 4px rgba(90, 79, 207, 0.1) !important;
+            outline: none !important;
+        }
+
+        /* Restore rounded side for textarea because it has no append */
+        textarea.form-control {
+            border-radius: 0 !important;
+            min-height: 80px !important;
+        }
+        
+        /* Premium Floating Label Design */
+        .floating-label-group > label {
+            color: #5a4fcf !important;
+            font-size: 0.9rem !important;
+            z-index: 5 !important;
+            background: #ffffff !important;
+            padding: 0 10px !important;
+            top: -10px !important;
+            left: 55px !important;
+            font-weight: 700 !important;
+            transition: all 0.2s ease;
+        }
+
+        /* Substantial Card Design */
+        .mnsp-table-wrapper-card {
+            height: auto !important;
+            min-height: auto !important;
+            margin-bottom: 20px !important;
+            box-shadow: 0 10px 30px rgba(90, 79, 207, 0.08), 0 4px 12px rgba(0,0,0,0.03) !important;
+            max-width: 1050px;
+            margin: auto;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 12px !important;
+        }
+
+        .mnsp_sub_main_container {
+            overflow-y: auto !important;
+            height: 100vh !important;
+            padding: 15px 40px !important;
+            background-color: #f8fafc !important; /* Premium Off-White */
+            font-family: 'Outfit', sans-serif !important;
+        }
+        
+        .form-section-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+            margin: 25px 0;
+            width: 100%;
+        }
+
+        /* Large Premium Buttons */
+        .dailyLogButtonStart {
+            background: linear-gradient(135deg, #5a4fcf 0%, #7163cf 100%) !important;
+            color: white !important;
+            border: none !important;
+            padding: 14px 60px !important;
+            border-radius: 12px !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 10px 15px -3px rgba(90, 79, 207, 0.4) !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dailyLogButtonStart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(90, 79, 207, 0.4) !important;
+            filter: brightness(1.1);
+        }
+        .dailyLogButtonEnd {
+            background-color: #ffffff !important;
+            color: #ef4444 !important;
+            border: 1px solid #ef4444 !important;
+            padding: 12px 40px !important;
+            border-radius: 12px !important;
+            font-weight: 700 !important;
+            transition: all 0.2s ease;
+            height: 52px;
+        }
+        .dailyLogButtonEnd:hover {
+            background-color: #fef2f2 !important;
+            transform: scale(1.02);
+        }
+        .dailyLogButton {
+            padding: 12px 40px !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+            font-size: 0.95rem !important;
+        }
+
+        /* Textarea refinement */
+        .input-group.floating-label-group textarea.form-control {
+            min-height: 70px !important;
+        }
+        
+        .suggestion-div {
+            position: absolute;
+            width: 100%;
+            background: white;
+            border: 1px solid #d1d5db;
+            z-index: 100;
+            top: 100%;
+            margin-top: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .suggestion-div p {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: white;
+        }
+        .suggestion-div ul li {
+            padding: 8px 15px !important;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .suggestion-div ul li:hover {
+            background-color: #f3f4f6;
+            color: #5a4fcf;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem !important;
+        }
+    </style>
+</head>
+
+<body ng-app="app" ng-cloak>
+    <!-- User Guided Tour Configuration -->
+    <script>window.UGT_PROJECT_CODE = 'Daily_log_01';</script>
+
+    <div ng-controller="dailyLogCtrl" class="container-fluid mnsp_sub_main_container" style="background-color: #f4f5f7 !important;">
+        <div class="row mnsp-bg-primary">
+            <div class="col-sm-12 col-md-12 mt-0 mnsp-tbl-view m-0 d-flex flex-column">
+                <!-- Title Row -->
+                <div class="d-flex w-100 align-items-center mb-3 mt-1 pl-1">
+                    <div class="mnsp-card-icon-main mr-3" style="background: rgba(90, 79, 207, 0.1); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa fa-edit mnsp-text-primary" style="font-size: 1.25rem;"></i>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <h2 style="font-size: 1.4rem; font-weight: 800; color: #1e293b; margin: 0;">Daily Log</h2>
+                        <small class="text-muted" style="font-weight: 500;">Capture your daily productivity</small>
+                    </div>
+                    <p ng-if="logginTime" class="badge ml-auto mb-0" style="background-color: #5a4fcf; color: #ffffff; border-radius: 20px; font-weight: 600; font-size: 13px; padding: 8px 16px;" ng-cloak>
+                        <i class="fa fa-clock-o mr-2"></i> Logged: {{logginTime}}
+                    </p>
+                </div>
+
+                <!-- Action Row -->
+                <div class="d-flex w-100 justify-content-end align-items-center mb-0 pb-0 pt-0 mnsp-action-row-container">
+                    <div class="d-flex align-items-center pr-1">
+                        <div class="d-flex align-items-center mr-3">
+                            <a id="ugt-monthly-logs" class="btn btn-outline-light ml-2 px-3 d-flex align-items-center justify-content-center" target="_blank" href="https://www.mnserviceproviders.com/khaamdemo/dailylogs/attendance_calender/{{newYear}}/{{newMonth}}/{{employee_code}}" uib-tooltip="Monthly Logs Calendar" tooltip-placement="bottom" style="height: 40px; border-radius: 10px;">
+                                <i class="fa fa-calendar-check-o text-primary mr-2"></i> Monthly Logs
+                            </a>
+                            <a id="ugt-leave-form" class="btn btn-outline-light ml-2 px-3 d-flex align-items-center justify-content-center" target="_blank" href="https://www.mnserviceproviders.com/khaamdemo/employee/leave_form" uib-tooltip="Employee Leave Form" tooltip-placement="bottom" style="height: 40px; border-radius: 10px;">
+                                <i class="fa fa-file-text-o text-warning mr-2"></i> Leave Form
+                            </a>
+                        </div>
+                        <a id="ugt-help-link" class="btn btn-primary ml-2 d-flex align-items-center justify-content-center px-4" href="https://youtu.be/fhHKbkYSXiI" target="_blank" uib-tooltip="Need Help? Watch Video" tooltip-placement="bottom" style="height: 40px; border-radius: 20px; font-weight: 600;">
+                            <i class="fa fa-play-circle mr-2"></i> Need Help?
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3 mb-0 w-100 mx-0 justify-content-center">
+            <div class="col-sm-12 col-md-11 p-0 mnsp-table-wrapper-card" ng-cloak ng-show="showDailylogsCon">
+                <div class="card-header border-bottom py-3 px-4 d-flex align-items-center" style="border-radius: 12px 12px 0 0; background-color: #ffffff !important; border-bottom: 1px solid #f3f4f6 !important;">
+                    <i class="fa fa-edit text-primary mr-3" style="font-size: 1.25rem;"></i>
+                    <h5 class="mb-0" style="font-weight: 700; color: #1f2937; font-size: 1.15rem;">Dailylog Form</h5>
+                    <span class="ml-auto text-danger" style="font-size: 0.85rem; font-weight: 600;"><i class="fa fa-map-marker mr-1"></i> Enable location before starting</span>
+                </div>
+                <div class="p-4 bg-white" style="border-radius: 0 0 12px 12px;">
+
+                <form name="DailyLog">
+                    <div class="row mt-2">
+                        <div class="col-sm-12">
+                            <div class="form-group" ng-click="$event.stopPropagation()">
+                                <div class="input-group floating-label-group">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text mnsp-bg-primary"><i class="fa fa-info " aria-hidden="true"></i></div>
+                                    </div>
+                                    <input type="text" class="form-control" autocomplete="off" tooltip-placement="top" uib-tooltip="Select Supervisor" placeholder=" " ng-model="selectedsupervisor" name="supervisor" id="supervisor-select" ng-class="{'is-invalid':DailyLog.supervisor.$error.required && DailyLog.supervisor.$touched}" required ng-disabled="defaultBtn == true" ng-focus="startCycling('supervisor-select')" ng-keydown="handleKeydown('supervisor', $event)" ng-blur="handleBlur('showSVSuggestions')">
+                                    <label for="supervisor">Supervisor <span class="text-danger">*</span></label>
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text mnsp-bg-primary pointer" ng-click="getEmployees()">
+                                            <i class="fa fa-arrow-circle-up" ng-show="showSVSuggestions" aria-hidden="true"></i>
+                                            <i class="fa fa-arrow-circle-down" ng-hide="showSVSuggestions" aria-hidden="true"></i>
+                                        </div>
+                                    </div>
+                                    <div class="help-icon-wrapper">
+                                        <i class="fa fa-question-circle" ng-show="!DailyLog.supervisor.$touched && !signupSubmitted"></i>
+                                        <i class="fa fa-check-circle validation-icon-valid" ng-show="DailyLog.supervisor.$valid && DailyLog.supervisor.$touched"></i>
+                                        <i class="fa fa-times-circle validation-icon-invalid" ng-show="DailyLog.supervisor.$invalid && (DailyLog.supervisor.$touched || signupSubmitted)"></i>
+                                        <div class="help-modal" ng-if="!DailyLog.supervisor.$valid || !DailyLog.supervisor.$touched">
+                                            <i class="fa fa-lightbulb-o help-modal-icon" aria-hidden="true"></i>
+                                            <h4>Supervisor</h4>
+                                            <p>Search for and select your reporting supervisor.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="suggestion-div" ng-cloak ng-show="showSVSuggestions">
+                                    <p class="mb-1 pl-2 pr-2 pt-1 pb-1 mnsp-bg-primary">Suggestions</p>
+                                    <ul class="no-points p-0">
+                                        <li class="pt-1 pb-1 pl-2 pr-2 mnsp-bg-hover-light pointer mnsp-text-primary" ng-repeat="item in employeesList | filter:{ledger_name:filter.supervisor} | orderBy:'ledger_name'" ng-mousedown="onSuggestionMousedown()" ng-click="selectSVSuggest(item)">{{item.ledger_name}}</li>
+                                    </ul>
+                                </div>
+                                <div class="error-messages">
+                                    <div ng-cloak ng-show="DailyLog.supervisor.$error.required" class="alert alert-danger" ng-if="DailyLog.supervisor.$touched || signupSubmitted">
+                                        <span class="help-block alert-danger">Supervisor Required........</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col-sm-12">
+                            <div class="form-group" ng-click="$event.stopPropagation()">
+                                <div class="input-group floating-label-group">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text mnsp-bg-primary"><i class="fa fa-info" aria-hidden="true"></i></div>
+                                    </div>
+                                    <input type="text" class="form-control" autocomplete="off" tooltip-placement="top" uib-tooltip="Select Project" placeholder=" " ng-model="selectedproject" name="project" id="project-select" ng-class="{'is-invalid':DailyLog.project.$error.required && DailyLog.project.$touched}" required ng-disabled="defaultBtn == true" ng-focus="startCycling('project-select')" ng-keydown="handleKeydown('project', $event)" ng-blur="handleBlur('showProjSuggestions')">
+                                    <label for="project">Project <span class="text-danger">*</span></label>
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text mnsp-bg-primary pointer" ng-click="getProjects()">
+                                            <i class="fa fa-arrow-circle-up" ng-show="showProjSuggestions" aria-hidden="true"></i>
+                                            <i class="fa fa-arrow-circle-down" ng-hide="showProjSuggestions" aria-hidden="true"></i>
+                                        </div>
+                                    </div>
+                                    <div class="help-icon-wrapper">
+                                        <i class="fa fa-question-circle" ng-show="!DailyLog.project.$touched && !signupSubmitted"></i>
+                                        <i class="fa fa-check-circle validation-icon-valid" ng-show="DailyLog.project.$valid && DailyLog.project.$touched"></i>
+                                        <i class="fa fa-times-circle validation-icon-invalid" ng-show="DailyLog.project.$invalid && (DailyLog.project.$touched || signupSubmitted)"></i>
+                                        <div class="help-modal" ng-if="!DailyLog.project.$valid || !DailyLog.project.$touched">
+                                            <i class="fa fa-lightbulb-o help-modal-icon" aria-hidden="true"></i>
+                                            <h4>Project</h4>
+                                            <p>Select the project you will be working on.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="suggestion-div" ng-cloak ng-show="showProjSuggestions">
+                                    <p class="mb-1 pl-2 pr-2 pt-1 pb-1 mnsp-bg-primary">Suggestions</p>
+                                    <ul class="no-points p-0">
+                                        <li class="pt-1 pb-1 pl-2 pr-2 mnsp-bg-hover-light pointer mnsp-text-primary" ng-repeat="item in projectsList | filter:{name:filter.project} | orderBy:'name'" ng-mousedown="onSuggestionMousedown()" ng-click="selectProjSuggest(item)">{{item.name}}</li>
+                                    </ul>
+                                </div>
+                                <div class="error-messages">
+                                    <div ng-cloak ng-show="DailyLog.project.$error.required" class="alert alert-danger" ng-if="DailyLog.project.$touched || signupSubmitted">
+                                        <span class="help-block alert-danger">Project Required........</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-sm-12">
+                            <div class="form-group" ng-click="$event.stopPropagation()">
+                                <div class="input-group floating-label-group" >
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text mnsp-bg-primary"><i class="fa fa-info" aria-hidden="true"></i></div>
+                                    </div>
+                                    <input type="text" class="form-control" autocomplete="off" tooltip-placement="top" uib-tooltip="Select Worktype" placeholder=" " ng-model="selectedworktype" name="worktype" id="work-type-select" ng-class="{'is-invalid':DailyLog.worktype.$error.required && DailyLog.worktype.$touched}" required ng-disabled="defaultBtn == true" ng-focus="startCycling('work-type-select')" ng-keydown="handleKeydown('worktype', $event)" ng-blur="handleBlur('showWorkSuggestions')">
+                                    <label for="worktype">Worktype <span class="text-danger">*</span></label>
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text mnsp-bg-primary pointer" ng-click="getWorktypes()">
+                                            <i class="fa fa-arrow-circle-up" ng-show="showWorkSuggestions" aria-hidden="true"></i>
+                                            <i class="fa fa-arrow-circle-down" ng-hide="showWorkSuggestions" aria-hidden="true"></i>
+                                        </div>
+                                    </div>
+                                    <div class="help-icon-wrapper">
+                                        <i class="fa fa-question-circle" ng-show="!DailyLog.worktype.$touched && !signupSubmitted"></i>
+                                        <i class="fa fa-check-circle validation-icon-valid" ng-show="DailyLog.worktype.$valid && DailyLog.worktype.$touched"></i>
+                                        <i class="fa fa-times-circle validation-icon-invalid" ng-show="DailyLog.worktype.$invalid && (DailyLog.worktype.$touched || signupSubmitted)"></i>
+                                        <div class="help-modal" ng-if="!DailyLog.worktype.$valid || !DailyLog.worktype.$touched">
+                                            <i class="fa fa-lightbulb-o help-modal-icon" aria-hidden="true"></i>
+                                            <h4>Work Type</h4>
+                                            <p>Choose the type of work you will be performing.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="suggestion-div" ng-cloak ng-show="showWorkSuggestions">
+                                    <p class="mb-1 pl-2 pr-2 pt-1 pb-1 mnsp-bg-primary">Suggestions</p>
+                                    <ul class="no-points p-0">
+                                        <li class="pt-1 pb-1 pl-2 pr-2 mnsp-bg-hover-light pointer mnsp-text-primary" ng-repeat="item in workTypeList | filter:{shortnature_work:filter.worktype} | orderBy:'shortnature_work'" ng-mousedown="onSuggestionMousedown()" ng-click="selectWorkSuggest(item)">{{item.shortnature_work}}</li>
+                                    </ul>
+                                </div>
+                                <div class="error-messages">
+                                    <div ng-cloak ng-show="DailyLog.worktype.$error.required" class="alert alert-danger" ng-if="DailyLog.worktype.$touched || signupSubmitted">
+                                        <span class="help-block alert-danger">Worktype Required........</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col-sm-12">
+                            <div class="input-group floating-label-group">
+                                <div class="input-group-prepend">
+                                   <div class="input-group-text mnsp-bg-primary">
+                                        <i class="fa fa-info"></i>
+                                  </div>
+                                </div>
+                                <textarea rows="2" tooltip-placement="top" uib-tooltip="Enter Assigned Task" placeholder=" " ng-model="dailyLog.AssinedTask" class="form-control font-sizes" id="assigned-task-box" name="assigned_task" type="text" ng-class="{'is-invalid':DailyLog.assigned_task.$error.required && (DailyLog.assigned_task.$touched || signupSubmitted)}" required ng-disabled="defaultBtn == true" ng-focus="startCycling('assigned-task-box')"></textarea>
+                                <label for="assigned_task">Assigned Task <span class="text-danger">*</span></label>
+                                <div class="help-icon-wrapper">
+                                    <i class="fa fa-question-circle" ng-show="!DailyLog.assigned_task.$touched && !signupSubmitted"></i>
+                                    <i class="fa fa-check-circle validation-icon-valid" ng-show="DailyLog.assigned_task.$valid && DailyLog.assigned_task.$touched"></i>
+                                    <i class="fa fa-times-circle validation-icon-invalid" ng-show="DailyLog.assigned_task.$invalid && (DailyLog.assigned_task.$touched || signupSubmitted)"></i>
+                                    <div class="help-modal" ng-if="!DailyLog.assigned_task.$valid || !DailyLog.assigned_task.$touched">
+                                        <i class="fa fa-lightbulb-o help-modal-icon" aria-hidden="true"></i>
+                                        <h4>Assigned Task</h4>
+                                        <p>Describe the task that has been assigned to you for the day.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="error-messages">
+                                <div ng-cloak ng-show="DailyLog.assigned_task.$error.required" class="alert alert-danger" ng-if="DailyLog.assigned_task.$touched || signupSubmitted">
+                                    <span class="help-block alert-danger">Assigned Task Required........</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col-sm-12">
+                            <div class="input-group floating-label-group">
+                                <div class="input-group-prepend">
+                                   <div class="input-group-text mnsp-bg-primary">
+                                        <i class="fa fa-info"></i>
+                                  </div>
+                                </div>
+                                <textarea rows="2" tooltip-placement="top" uib-tooltip="Enter My work" ng-model="dailyLog.myWork" placeholder=" " class="form-control font-sizes" id="my-work-today-text" name="my_work" ng-class="{'is-invalid':DailyLog.my_work.$error.required && (DailyLog.my_work.$touched || signupSubmitted)}" required ng-focus="startCycling('my-work-today-text')"></textarea>
+                                <label for="my_work">My Work <span class="text-danger">*</span></label>
+                                <div class="help-icon-wrapper">
+                                    <i class="fa fa-question-circle" ng-show="!DailyLog.my_work.$touched && !signupSubmitted"></i>
+                                    <i class="fa fa-check-circle validation-icon-valid" ng-show="DailyLog.my_work.$valid && DailyLog.my_work.$touched"></i>
+                                    <i class="fa fa-times-circle validation-icon-invalid" ng-show="DailyLog.my_work.$invalid && (DailyLog.my_work.$touched || signupSubmitted)"></i>
+                                    <div class="help-modal" ng-if="!DailyLog.my_work.$valid || !DailyLog.my_work.$touched">
+                                        <i class="fa fa-lightbulb-o help-modal-icon" aria-hidden="true"></i>
+                                        <h4>My Work</h4>
+                                        <p>Detail the work you have completed today.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="error-messages">
+                                <div ng-cloak ng-show="DailyLog.my_work.$error.required" class="alert alert-danger" ng-if="DailyLog.my_work.$touched || signupSubmitted">
+                                    <span class="help-block alert-danger">My Work Required........</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="row mt-3" ng-show="defaultBtn == true"> -->
+                    <div class="row mt-2">
+                        <div class="col-sm-12">
+                            <div class="input-group floating-label-group">
+                                <div class="input-group-prepend">
+                                   <div class="input-group-text mnsp-bg-primary">
+                                        <i class="fa fa-info"></i>
+                                  </div>
+                                </div>
+                                <textarea rows="2" tooltip-placement="top" uib-tooltip="Enter Next Day Plan" ng-model="dailyLog.nextPlan" placeholder=" " class="form-control font-sizes" id="next-day-plan-text" name="next_day_plan" ng-class="{'is-invalid':DailyLog.next_day_plan.$error.required && (DailyLog.next_day_plan.$touched || signupSubmitted)}" required ng-focus="startCycling('next-day-plan-text')"></textarea>
+                                <label for="next_day_plan">Next Day Plan <span class="text-danger">*</span></label>
+                                <div class="help-icon-wrapper">
+                                    <i class="fa fa-question-circle" ng-show="!DailyLog.next_day_plan.$touched && !signupSubmitted"></i>
+                                    <i class="fa fa-check-circle validation-icon-valid" ng-show="DailyLog.next_day_plan.$valid && DailyLog.next_day_plan.$touched"></i>
+                                    <i class="fa fa-times-circle validation-icon-invalid" ng-show="DailyLog.next_day_plan.$invalid && (DailyLog.next_day_plan.$touched || signupSubmitted)"></i>
+                                    <div class="help-modal" ng-if="!DailyLog.next_day_plan.$valid || !DailyLog.next_day_plan.$touched">
+                                        <i class="fa fa-lightbulb-o help-modal-icon" aria-hidden="true"></i>
+                                        <h4>Next Day Plan</h4>
+                                        <p>Outline your planned tasks for the next working day.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="error-messages">
+                                <div ng-cloak ng-show="DailyLog.next_day_plan.$error.required" class="alert alert-danger" ng-if="DailyLog.next_day_plan.$touched || signupSubmitted">
+                                    <span class="help-block alert-danger">Next Day Plan Required........</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="DailyLogButtons mt-3 pb-1">
+                        <button id="start-work-btn" type="button" class="btn dailyLogButtonStart" ng-click="WorkStart()" ng-disabled="defaultBtn == true">Start Work</button>
+                        <button id="ugt-end-work-btn" type="button" class="btn dailyLogButtonEnd pull-right" ng-click="WorkEnd()" ng-disabled="defaultBtn == false" >End Work</button>
+                        <button id="ugt-stock-check-btn" type="button" class="btn btn-outline-info dailyLogButton font-sizes pull-right mr-2" ng-if="selectedprojectCode" ng-show="stockCheck == '1'" ng-disabled="defaultBtn == false" ng-click="openStockUpdates(dCode,selectedprojectCode,employee_code)" >Stock Check</button>
+                    </div>
+                </form>
+                
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script>
+    function focusColor(id)
+    {
+        document.getElementById(id).style.borderColor = "#ced4da";
+    }
+</script>
+<script>
+    app.controller('dailyLogCtrl',['$scope','server','$rootScope','$uibModal', '$timeout',function($scope,server,$rootScope,$uibModal, $timeout) 
+    {
+        $scope.dailyLog = {};
+        $scope.dailyLog.selectedName = {};
+        $scope.dailyLog.selectedProject = {};
+        $scope.dailyLog.selectedWorktype = {};
+        $scope.dailyLog.selectedUsers = [];
+        $scope.validate={};
+
+        $scope.dailyLogStartData = {
+            supervisor_code : "",
+            project_code : "",
+            worktype_code : "",
+            att_startloc : "",
+            planned_for_work : "",
+            shift_code : ""
+        };
+
+        $scope.signupSubmitted = false;
+        $scope.dailyLogdisabled = 'workEnd';
+        $scope.disableEnd = true;
+
+        $scope.filter = {
+            supervisor: '',
+            project: '',
+            worktype: ''
+        };
+
+        // --- Autocomplete/Suggestion Logic from test.html ---
+        let isAutocompleting = { supervisor: false, project: false, worktype: false };
+        let isSettingSelection = { supervisor: false, project: false, worktype: false };
+        let isMousedownOnSuggestion = false;
+
+        $scope.suggestionItems = {
+            supervisor: null,
+            project: null,
+            worktype: null
+        };
+
+        $scope.onSuggestionMousedown = function() {
+            isMousedownOnSuggestion = true;
+        };
+
+        // --- Placeholder Cycling Logic from test.html ---
+        const placeholders = {
+            "supervisor-select": ["e.g. John Smith", "e.g. Select Supervisor"],
+            "project-select": ["e.g. New Website", "e.g. App Development"],
+            "work-type-select": ["e.g. Development", "e.g. Maintenance"],
+            "assigned-task-box": ["e.g. Complete user authentication", "e.g. Design new logo"],
+            "my-work-today-text": ["e.g. Finished login module", "e.g. Submitted design mockups"],
+            "next-day-plan-text": ["e.g. Start work on dashboard", "e.g. Review feedback on designs"]
+        };
+
+        let placeholderIntervals = {};
+
+        $scope.startCycling = function(inputId) {
+            const input = document.getElementById(inputId);
+            const texts = placeholders[inputId];
+            if (!input || !texts || placeholderIntervals[inputId]) return;
+
+            let i = 0;
+            const cycle = () => {
+                input.setAttribute("placeholder", texts[i]);
+                i = (i + 1) % texts.length;
+            };
+            cycle();
+            placeholderIntervals[inputId] = setInterval(cycle, 2000);
+        };
+
+        $scope.stopCycling = function(inputId) {
+            if (placeholderIntervals[inputId]) {
+                clearInterval(placeholderIntervals[inputId]);
+                delete placeholderIntervals[inputId];
+                const input = document.getElementById(inputId);
+                if (input) {
+                    input.setAttribute("placeholder", " ");
+                }
+            }
+        };
+
+        $scope.$on('$destroy', function() {
+            Object.keys(placeholderIntervals).forEach(inputId => $scope.stopCycling(inputId));
+        });
+
+        // Automatically start cycling for empty fields on load
+        $timeout(function() {
+            Object.keys(placeholders).forEach(inputId => {
+                const element = document.getElementById(inputId);
+                if (element && !element.value) {
+                    $scope.startCycling(inputId);
+                }
+            });
+        }, 500); // A small delay to ensure the DOM is ready
+
+        // Watchers to stop cycling when a value is entered
+        // $scope.$watchGroup(['selectedsupervisor', 'selectedproject', 'selectedworktype'], function(newValues) {
+        //     if (newValues[0]) { $scope.stopCycling('supervisor'); } else { $scope.startCycling('supervisor'); }
+        //     if (newValues[1]) { $scope.stopCycling('project'); } else { $scope.startCycling('project'); }
+        //     if (newValues[2]) { $scope.stopCycling('worktype'); } else { $scope.startCycling('worktype'); }
+        // });
+        $scope.$watch('dailyLog', function(newVal) {
+            if (!newVal) return;
+            if (newVal.AssinedTask) { $scope.stopCycling('assigned_task'); } else { $scope.startCycling('assigned_task'); }
+            if (newVal.myWork) { $scope.stopCycling('my_work'); } else { $scope.startCycling('my_work'); }
+            if (newVal.nextPlan) { $scope.stopCycling('next_day_plan'); } else { $scope.startCycling('next_day_plan'); }
+        }, true);
+
+        // Generic keydown handler for Tab completion
+        $scope.handleKeydown = function(field, event) {
+            if (event.keyCode === 9 && $scope.suggestionItems[field]) { // Tab key
+                event.preventDefault();
+                if (field === 'supervisor') $scope.selectSVSuggest($scope.suggestionItems.supervisor);
+                if (field === 'project') $scope.selectProjSuggest($scope.suggestionItems.project);
+                if (field === 'worktype') $scope.selectWorkSuggest($scope.suggestionItems.worktype);
+            }
+        };
+
+        // Generic blur handler
+        $scope.handleBlur = function(suggestionFlag) {
+            if (isMousedownOnSuggestion) {
+                isMousedownOnSuggestion = false;
+                return;
+            }
+            $timeout(() => { $scope[suggestionFlag] = false; }, 150);
+        };
+
+        // Watcher for Supervisor
+        $scope.$watch('selectedsupervisor', function(newValue, oldValue) {
+            if (isSettingSelection.supervisor || isAutocompleting.supervisor) { isSettingSelection.supervisor = isAutocompleting.supervisor = false; return; }
+            if (newValue === oldValue) { return; }
+
+            // Prevent re-autocompleting when user is deleting characters
+            if (oldValue && newValue && oldValue.toLowerCase().startsWith(newValue.toLowerCase()) && oldValue.length > newValue.length) {
+                $scope.suggestionItems.supervisor = null;
+                return;
+            }
+            if (!newValue) { 
+                $scope.selectedsupervisorCode = null; $scope.suggestionItems.supervisor = null; $scope.showSVSuggestions = false; 
+                $scope.startCycling('supervisor'); // Restart placeholder on empty
+                return; 
+            }
+            $scope.stopCycling('supervisor'); // Stop placeholder when typing
+            
+            $scope.filter.supervisor = newValue;
+            $scope.selectedsupervisorCode = null;
+            $scope.showSVSuggestions = true;
+            const bestMatch = ($scope.employeesList || []).filter(item => item.ledger_name.toLowerCase().startsWith(newValue.toLowerCase())).sort((a, b) => a.ledger_name.localeCompare(b.ledger_name))[0];
+            $scope.suggestionItems.supervisor = bestMatch || null;
+
+            if (bestMatch && bestMatch.ledger_name.toLowerCase() !== newValue.toLowerCase()) {
+                isAutocompleting.supervisor = true;
+                $scope.selectedsupervisor = bestMatch.ledger_name;
+                $timeout(() => {
+                    const input = document.getElementById('supervisor');
+                    if (document.activeElement === input) input.setSelectionRange(newValue.length, bestMatch.ledger_name.length);
+                });
+            }
+        });
+
+        // Watcher for Project
+        $scope.$watch('selectedproject', function(newValue, oldValue) {
+            if (isSettingSelection.project || isAutocompleting.project) { isSettingSelection.project = isAutocompleting.project = false; return; }
+            if (newValue === oldValue) { return; }
+
+            // Prevent re-autocompleting when user is deleting characters
+            if (oldValue && newValue && oldValue.toLowerCase().startsWith(newValue.toLowerCase()) && oldValue.length > newValue.length) {
+                $scope.suggestionItems.project = null;
+                return;
+            }
+            if (!newValue) { 
+                $scope.selectedprojectCode = null; $scope.suggestionItems.project = null; $scope.showProjSuggestions = false; 
+                $scope.startCycling('project'); // Restart placeholder on empty
+                return; 
+            }
+            $scope.stopCycling('project'); // Stop placeholder when typing
+
+            $scope.filter.project = newValue;
+            $scope.selectedprojectCode = null;
+            $scope.showProjSuggestions = true;
+            const bestMatch = ($scope.projectsList || []).filter(item => item.name.toLowerCase().startsWith(newValue.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))[0];
+            $scope.suggestionItems.project = bestMatch || null;
+
+            if (bestMatch && bestMatch.name.toLowerCase() !== newValue.toLowerCase()) {
+                isAutocompleting.project = true;
+                $scope.selectedproject = bestMatch.name;
+                $timeout(() => {
+                    const input = document.getElementById('project');
+                    if (document.activeElement === input) input.setSelectionRange(newValue.length, bestMatch.name.length);
+                });
+            }
+        });
+
+        // Watcher for Worktype
+        $scope.$watch('selectedworktype', function(newValue, oldValue) {
+            if (isSettingSelection.worktype || isAutocompleting.worktype) { isSettingSelection.worktype = isAutocompleting.worktype = false; return; }
+            if (newValue === oldValue) { return; }
+
+            // Prevent re-autocompleting when user is deleting characters
+            if (oldValue && newValue && oldValue.toLowerCase().startsWith(newValue.toLowerCase()) && oldValue.length > newValue.length) {
+                $scope.suggestionItems.worktype = null;
+                return;
+            }
+            if (!newValue) { 
+                $scope.selectedworktypeCode = null; $scope.suggestionItems.worktype = null; $scope.showWorkSuggestions = false; 
+                $scope.startCycling('worktype'); // Restart placeholder on empty
+                return; 
+            }
+            $scope.stopCycling('worktype'); // Stop placeholder when typing
+
+            $scope.filter.worktype = newValue;
+            $scope.selectedworktypeCode = null;
+            $scope.showWorkSuggestions = true;
+            const bestMatch = ($scope.workTypeList || []).filter(item => item.shortnature_work.toLowerCase().startsWith(newValue.toLowerCase())).sort((a, b) => a.shortnature_work.localeCompare(b.shortnature_work))[0];
+            $scope.suggestionItems.worktype = bestMatch || null;
+
+            if (bestMatch && bestMatch.shortnature_work.toLowerCase() !== newValue.toLowerCase()) {
+                isAutocompleting.worktype = true;
+                $scope.selectedworktype = bestMatch.shortnature_work;
+                $timeout(() => {
+                    const input = document.getElementById('worktype');
+                    if (document.activeElement === input) input.setSelectionRange(newValue.length, bestMatch.shortnature_work.length);
+                });
+            }
+        });
+
+        $scope.getAllEmployees = function(code)
+        {
+            server.upload("employee_api/get_employees",{},function(response){
+                if(response.data.success === true)
+                {
+                    if(response.data.content.Result == true)
+                    {
+                        $rootScope.ShowLoader = false;
+                        $scope.employeesList = response.data.content.Data.list;
+                        $scope.getAllProjects();
+                        
+                    }
+                    else
+                    {
+                        notify(false,response.data.content.Message);
+                        $scope.getAllProjects();
+                    }
+                }
+                else
+                {
+                    //notify(false,"Failed to load");
+                    $scope.getAllProjects();
+                }
+            },function(data){
+                //notify(false,"Failed to found");
+                $scope.getAllProjects();
+            });
+        }
+      
+        $scope.selectSVSuggest = function(item)
+        {
+            isSettingSelection.supervisor = true;
+            $scope.showSVSuggestions = false;
+            $scope.selectedsupervisor = item.ledger_name;
+            $scope.selectedsupervisorCode = item.code;
+            $scope.filter.supervisor = item.ledger_name;
+            $scope.suggestionItems.supervisor = null;
+            $timeout(() => {
+                const input = document.getElementById('supervisor');
+                if (input) input.setSelectionRange(input.value.length, input.value.length);
+            });
+        }
+        
+      
+        var newDate = new Date();
+      
+        var currYear = newDate.getFullYear();
+        $scope.newYear = currYear;
+      
+        var currMonth = newDate.getMonth();
+        $scope.newMonth = currMonth + 1;
+      
+      
+        $scope.getAllProjects = function(pcode)
+        {
+            server.upload("utility_api/get_projects",{},function(response){
+                if(response.data.success === true)
+                {
+                    if(response.data.content.Result == true)
+                    {
+                        $rootScope.ShowLoader = false;
+                        $scope.projectsList = response.data.content.Data.list;
+                        $scope.getAllWorktypes();
+                    }
+                    else
+                    {
+                        $rootScope.ShowLoader = false;
+                        notify(false,response.data.content.Message);
+                        $scope.getAllWorktypes();
+                    }
+                }
+                else
+                {
+                    $rootScope.ShowLoader = false;
+                    //notify(false,"Request is not processing.please try again.!!");
+                    $scope.getAllWorktypes();
+                }
+            },function(data){
+                $rootScope.ShowLoader = false;
+                //notify(false,"Request is not processing.please try again.!!");
+                $scope.getAllWorktypes();
+            });
+        }
+      
+        $scope.selectProjSuggest = function(item)
+        {
+            isSettingSelection.project = true;
+            $scope.selectedproject = item.name;
+            $scope.selectedprojectCode = item.code;
+            $scope.filter.project = item.name;
+            $scope.showProjSuggestions = false;
+            $scope.suggestionItems.project = null;
+            $timeout(() => {
+                const input = document.getElementById('project');
+                if (input) input.setSelectionRange(input.value.length, input.value.length);
+            });
+        }   
+
+        $scope.getAllWorktypes = function(wcode)
+        {
+            server.upload("bd_api/get_K_worktype",{},function(response){
+                if(response.data.success === true)
+                {
+                    if(response.data.content.Result == true)
+                    {
+                        $rootScope.ShowLoader = false;
+                        $scope.workTypeList = response.data.content.Data.list;
+                    }
+                    else
+                    {
+                        $rootScope.ShowLoader = false;
+                        notify(false,response.data.content.Message);
+                    }
+                }
+                else
+                {
+                    $rootScope.ShowLoader = false;
+                    //notify(false,"Failed to load");
+                }
+            },function(data){
+                $rootScope.ShowLoader = false;
+                //notify(false,"Failed to load");
+            });
+        }
+
+        $scope.getAllEmployees();
+        
+        $scope.getEmployees = function()
+        {
+            $scope.showProjSuggestions = false;
+            $scope.showWorkSuggestions = false;
+            $scope.showSVSuggestions = !$scope.showSVSuggestions;
+        }
+
+        $scope.getProjects = function()
+        {
+            $scope.showSVSuggestions = false;
+            $scope.showWorkSuggestions = false;
+            $scope.showProjSuggestions = !$scope.showProjSuggestions;
+        }
+
+        $scope.getWorktypes = function()
+        {
+            $scope.showSVSuggestions = false;
+            $scope.showProjSuggestions = false;
+            $scope.showWorkSuggestions = !$scope.showWorkSuggestions;
+        }
+
+        $scope.closeAll = function()
+        {
+            $scope.showSVSuggestions = false;
+            $scope.showProjSuggestions = false;
+            $scope.showWorkSuggestions = false;
+        }
+      
+        $scope.selectWorkSuggest = function(item)
+        {
+            isSettingSelection.worktype = true;
+            $scope.selectedworktype = item.shortnature_work;
+            $scope.selectedworktypeCode = item.code;
+            $scope.filter.worktype = item.shortnature_work;
+            $scope.showWorkSuggestions = false;
+            $scope.suggestionItems.worktype = null;
+            $timeout(() => {
+                const input = document.getElementById('worktype');
+                if (input) input.setSelectionRange(input.value.length, input.value.length);
+            });
+        }
+
+        $scope.getDefaults = function()
+        {
+            server.upload("dailylogs_api/get_defaults_k_user",{},function(response){
+                if(response.data.success === true)
+                {
+                    if(response.data.content.Result == true)
+                    {
+                        $rootScope.ShowLoader = false;
+                        $scope.showDailylogsCon = true;
+
+                        $scope.selectedsupervisor = response.data.content.Data.supervisor_name;
+                        $scope.selectedsupervisorCode = response.data.content.Data.supervisor_code;
+                      
+                        $scope.employee_code = response.data.content.Data.employee_code;
+                      	$scope.employee_name = response.data.content.Data.employee_name;
+
+                        $scope.selectedprojectCode = response.data.content.Data.project_code;
+                        $scope.selectedproject = response.data.content.Data.project_name;
+
+                        $scope.selectedworktypeCode = response.data.content.Data.worktype_code;
+                        
+                        $scope.selectedworktype = response.data.content.Data.worktype_name;
+
+                        $scope.defaultBtn = response.data.content.Data.started;
+
+                        $scope.dailyLog.AssinedTask = response.data.content.Data.planned_for_work;
+
+                        $scope.logginTime = response.data.content.Data.logged_time;
+                      
+                        $scope.shiftCode = response.data.content.Data.shift_code;
+
+                        if(response.data.content.Data.d_code)
+                        {
+                            $scope.dailylogCode = response.data.content.Data.d_code;
+                        }
+
+                        $scope.multipleLogEntries = response.data.content.Data.is_log_entry;
+
+                        $scope.stockCheck = response.data.content.Data.is_stock_check;
+
+                        $scope.dCode = response.data.content.Data.d_code;
+                      
+                        if($scope.stockCheck == '1' && $scope.dCode && $scope.selectedprojectCode)
+                        {
+                            $scope.openStockUpdates($scope.dCode,$scope.selectedprojectCode,$scope.employee_code)
+                        }
+
+                        $scope.stockCheckUpdates = response.data.content.Data.is_stock_entered;
+
+                    }
+                    else
+                    {
+                        $scope.showDailylogsCon = true;
+                        $rootScope.ShowLoader = false;
+                        notify(false,response.data.content.Message);
+                    }
+                }
+                else
+                {
+                    $scope.showDailylogsCon = true;
+                    $rootScope.ShowLoader = false;
+                    //notify(false,"Failed to load");
+                }
+            },function(data){
+                $scope.showDailylogsCon = true;
+                $rootScope.ShowLoader = false;
+                //notify(false,"Failed to load");
+            });
+        }
+
+        $scope.getDefaults();
+      
+        $scope.LogWorkStart = function(){
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    $scope.$evalAsync(function() {
+                        $scope.lat = position.coords.latitude;
+                        $scope.lan = position.coords.longitude;
+
+                        if($scope.lat == undefined)
+                        {
+                            notify(false,"Please enable your location");
+                            $scope.defaultBtn = false; // Re-enable Start button
+                            return;
+                        }
+
+                        $scope.geoloc = $scope.lat +","+ $scope.lan;
+
+                        $scope.dailyLogStartData.supervisor_code = $scope.selectedsupervisorCode;
+                        $scope.dailyLogStartData.project_code = $scope.selectedprojectCode;
+                        $scope.dailyLogStartData.worktype_code = $scope.selectedworktypeCode;
+                        $scope.dailyLogStartData.att_startloc = $scope.geoloc;
+                        $scope.dailyLogStartData.planned_for_work = $scope.dailyLog.AssinedTask;
+                        $scope.dailyLogStartData.shift_code = $scope.shiftCode;
+                        
+                        // Double check all required fields are present
+                        if($scope.dailyLogStartData.supervisor_code && $scope.dailyLogStartData.project_code && 
+                           $scope.dailyLogStartData.worktype_code && $scope.dailyLogStartData.att_startloc && 
+                           $scope.dailyLogStartData.planned_for_work)
+                        {
+                            $rootScope.ShowLoader = true;
+                            server.upload("dailylogs_api/start_K_daily_log_user",$scope.dailyLogStartData,function(response){
+                                if(response.data.success === true)
+                                {
+                                    if(response.data.content.Result == true)
+                                    {
+                                        $rootScope.ShowLoader = false;
+                                        notify(true,response.data.content.Message);
+                                        $scope.getDefaults();
+                                        $scope.msg = $scope.employee_name + " Started their Dailylog.!!";
+                                      	//$rootScope.telegramGroupMessage($scope.msg);
+                                    }
+                                    else
+                                    {
+                                        $rootScope.ShowLoader = false;
+                                        notify(false,response.data.content.Message);
+                                        $scope.getDefaults();
+                                    }
+
+                                }
+                                else
+                                {
+                                    $rootScope.ShowLoader = false;
+                                    //notify(false,"Request is not processing.please try again.!!");
+                                }
+                            },function(data){
+                                $rootScope.ShowLoader = false;
+                                notify(false,"FRequest is not processing.please try again.!!");
+                            });
+                        }
+                        else
+                        {
+                            $rootScope.ShowLoader = false;
+                            $scope.defaultBtn = false;
+                            notify(false,"Please fill all the fields.!!");
+                        }
+                    })
+                });
+            }
+            else
+            {
+                notify(false,"Please enable your location");
+            }
+        }
+
+        $scope.LogWorkEnd = function(){
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    $scope.$evalAsync(function() {
+                        $scope.lat = position.coords.latitude;
+                        $scope.lan = position.coords.longitude;
+
+                        $scope.geoloc = $scope.lat +","+ $scope.lan;
+
+                        $scope.endData = {
+                            d_code : $scope.dailylogCode,
+                            att_endloc : $scope.geoloc,
+                            work_completed : $scope.dailyLog.myWork,
+                            planned_for_work : $scope.dailyLog.nextPlan
+                        }
+                      
+                        if($scope.endData.d_code && $scope.endData.att_endloc && $scope.endData.work_completed && $scope.endData.planned_for_work)
+                        {
+                           purta_prompt("Do You Want to End the Dailylog ?",function()
+                            {
+                                $rootScope.ShowLoader = true;
+                                $scope.disableEnd = true;
+                                $scope.disableStart = false;
+                                server.upload("dailylogs_api/end_K_daily_log_user",$scope.endData,function(response){
+                                    if(response.data.success === true)
+                                    {
+                                        if(response.data.content.Result == true)
+                                        {
+                                            $rootScope.ShowLoader = false;
+                                            notify(true,response.data.content.Message);
+                                          	$scope.msg = $scope.employee_name + " Ended their Dailylog.!!";
+                                      		//$rootScope.telegramGroupMessage($scope.msg);
+                                            window.location.reload();
+                                        }
+                                        else
+                                        {
+                                            $rootScope.ShowLoader = false;
+                                            notify(false,response.data.content.Message);
+                                            $scope.getDefaults();
+                                        }
+                                    }
+                                    else
+                                    {
+                                        $rootScope.ShowLoader = false;
+                                        //notify(false,"Request is not processing.please try again.!!");
+                                    }
+                                },function(data){
+                                    $rootScope.ShowLoader = false;
+                                    notify(false,"FRequest is not processing.please try again.!!");
+                                });
+                            });
+                        }
+                        else
+                        {
+                            notify(false,"Please fill all the fields.!!");
+                        }
+                    })
+                });
+            }
+        }
+
+        $scope.WorkStart = function(){
+            $scope.signupSubmitted = true;
+
+            // Manually trigger validation for fields required at the start
+            angular.forEach(['supervisor', 'project', 'worktype', 'assigned_task'], function(fieldName) {
+                if ($scope.DailyLog[fieldName]) {
+                    $scope.DailyLog[fieldName].$setTouched();
+                }
+            });
+
+            // Check if we have valid codes before proceeding
+            if ($scope.selectedsupervisorCode && $scope.selectedprojectCode && $scope.selectedworktypeCode && $scope.dailyLog.AssinedTask) {
+                // Immediately disable Start button and enable End button
+                $scope.defaultBtn = true;
+                $scope.LogWorkStart();
+            } else {
+                notify(false, "Please fill all mandatory fields before starting.");
+                $timeout(function() {
+                    // Focus the first empty required field
+                    if (!$scope.selectedsupervisorCode) {
+                        document.getElementById('supervisor').focus();
+                    } else if (!$scope.selectedprojectCode) {
+                        document.getElementById('project').focus();
+                    } else if (!$scope.selectedworktypeCode) {
+                        document.getElementById('worktype').focus();
+                    } else if (!$scope.dailyLog.AssinedTask) {
+                        document.getElementById('assigned_task').focus();
+                    }
+                }, 0);
+            }
+        }
+
+        $scope.WorkEnd = function(){
+            $scope.signupSubmitted = true;
+            // Touch all fields to show validation messages
+            angular.forEach($scope.DailyLog, function(field) {
+                if (field && field.$setTouched) {
+                    field.$setTouched();
+                }
+            });
+
+            if ($scope.DailyLog.$valid) {
+                $scope.LogWorkEnd();
+            } else {
+                notify(false, "Please fill 'My Work' and 'Next Day Plan' before ending.");
+                $timeout(function() {
+                    // Find the first invalid element that is actually focusable & visible.
+                    var invalids = document.querySelectorAll('.ng-invalid');
+                    for (var i = 0; i < invalids.length; i++) {
+                        var el = invalids[i];
+                        // Skip elements without a focus method, disabled, hidden, or not visible (display:none)
+                        if (!el || typeof el.focus !== 'function') continue;
+                        if (el.disabled) continue;
+                        // offsetParent is null when element or its ancestors are display:none
+                        if (el.offsetParent === null) continue;
+                        // Also skip hidden inputs
+                        if (el.type === 'hidden') continue;
+                        try {
+                            el.focus();
+                        } catch (e) {
+                            // ignore focus failures
+                        }
+                        break;
+                    }
+                }, 0);
+            }
+        }
+
+        $scope.openMultipleEmployees = function(mdid)
+        {
+            $uibModal.open({
+                templateUrl: "multipleDailyLogs.html",
+                controller: "multipleDailyLogsCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            mdid : mdid
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+
+        $scope.openStockUpdates = function(dcode)
+        {
+            $uibModal.open({
+                templateUrl: "stockUpdates.html",
+                controller: "stockUpdatesCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            dcode : dcode,
+                            projcode : $scope.selectedprojectCode,
+                            emp_code : $scope.employee_code
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.dailyLogsAdditional = function(code)
+        {
+            $uibModal.open({
+                templateUrl: "dailyLodAdditional.html",
+                controller: "dailyLodAdditionalCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code
+                        };
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        
+
+    }]);
+</script>
+    <script src="userguide/js/ugt.js" defer></script>
+</body>
+</html>

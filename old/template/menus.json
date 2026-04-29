@@ -1,0 +1,59 @@
+{
+    "success": true,
+    "content": [
+        {
+            "category": "Dashboard",
+            "icon": "fa-th-large",
+            "items": [
+                { "name": "Overview", "controller": "dashboard" }
+            ]
+        },
+        {
+            "category": "Tasks",
+            "icon": "fa-tasks",
+            "items": [
+                { "name": "Tickets", "controller": "tickets" },
+                { "name": "dailylogs", "controller": "dailylogs" },
+                { "name": "Access Explorer", "controller": "access_manager" }
+            ]
+        },
+        {
+            "category": "Inventory",
+            "icon": "fa-archive",
+            "items": [
+                { "name": "Master Worktypes", "controller": "MasterWorktypes" },
+                { "name": "Units", "controller": "units" },
+                { "name": "Groups", "controller": "groups" },
+                { "name": "Sizes", "controller": "sizes" },
+                { "name": "Master Products", "controller": "masterproducts" }
+            ]
+        },
+        {
+            "category": "Business Development",
+            "icon": "fa-briefcase",
+            "items": [
+                { "name": "Leads", "controller": "leads" },
+                { "name": "Requirements BD", "controller": "requirementsbd" },
+                { "name": "Sales Analysis", "controller": "salesanalysis" },
+                { "name": "Summary of BD", "controller": "salessummary" }
+            ]
+        },
+        {
+            "category": "Address Book",
+            "icon": "fa-address-book",
+            "items": [
+                { "name": "Address", "controller": "address" },
+                { "name": "Contacts", "controller": "contacts" },
+                { "name": "Approved Vendors", "controller": "K_approved_vendors" }
+            ]
+        },
+        {
+            "category": "Project Management",
+            "icon": "fa-tasks",
+            "items": [
+                { "name": "Design Uploads", "controller": "design_uploads" }
+            ]
+        }
+
+    ]
+}

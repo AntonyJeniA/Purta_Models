@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="en" ng-app="app">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Reports</title>
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/slateblue.css" rel="stylesheet">
+    <script src="js/angular.min.js"></script>
+
+	
+<link href="css/iziToast.css" rel="stylesheet">
+<script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+<script src="js/izitoast.js"></script>
+<style>
+    .mnsp-scroll-div{
+        overflow-y:auto;
+    }
+</style>
+</head>
+<body>
+<script>
+    app.requires.push('ui.bootstrap');
+</script>
+
+<style type="text/css">
+    @media only screen and (min-width: 780px) {
+        .mnsp-tbl-view{
+            display: block;
+        }
+        .mnsp-responsive-view{
+            display: none;
+        }
+
+    }
+    @media only screen and (max-width: 779px) {
+        .mnsp-tbl-view{
+            display:none;
+        }
+        .mnsp-responsive-view{
+            display: block;
+        }
+
+        .mnsp_sub_main_container{
+            margin-top:20px !important;
+        }
+
+    }
+    .mnsp_context__divider{
+        border-bottom: 1px solid #eeeeee;
+        margin: 10px 0 ;
+    }
+    .filterDiv{
+        left:3px;
+        top:26px;
+        height: 230px;
+        overflow: auto;
+        resize: vertical;
+    }
+    .ulliscroll{
+        overflow: auto;
+        height: 130px;
+    }  
+    .tableExtend{
+        resize: vertical;
+        height: 300px;
+    }
+    #table_divHt{
+        overflow-y:auto;
+        padding:0;
+    }
+    .tableFixHead th{
+        background-color:var(--primary);
+        position:sticky;
+        top:0;
+        overflow:hidden;
+    }
+    #mainSideContainer, #mainDataContainer
+    {
+        transition : 0.4s;
+    }
+
+</style> 
+
+<div ng-controller="K_acc_voucherCtrl" class="container-fluid mnsp_sub_main_container" ng-click="dismissMenu($index)">
+    <div class="row  mnsp-bg-primary">
+        <div class="col-sm-12 col-md-12 mt-1 mnsp-tbl-view m-0">
+            <button class="btn btn-outline-light float-left" ng-click="toggleSide()" onclick="collapseDocSidebar()">
+                <i class="fa fa-angle-left" ng-hide="canToggle"></i>
+                <i class="fa fa-angle-right" ng-cloak ng-show="canToggle"></i>
+            </button>
+            <b class="float-left mt-2">Material Movements</b><span class="float-left mt-2" ng-cloak ng-show="K_acc_voucherTotalItems">( {{K_acc_voucherTotalItems }} )</span>
+            <button type="button" class="btn btn-outline-light p-1 float-right" data-toggle="title" tooltip="Click Arror to See More Menu" ng-click="collapseFun()"> 
+                <i class="fa fa-angle-double-down pull-right mr-1" ng-cloak ng-show="isCollapsedTable"></i>
+                <i class="fa fa-angle-double-up pull-right mr-1" ng-hide="isCollapsedTable"></i>
+            </button>
+            <button class="btn btn-outline-light btn-sm ml-1 mr-1 float-right font-sizes" ng-click="refreshList()" data-toggle="title" tooltip="Add"><i class="fa fa-refresh pt-1 pb-1"></i> </button>
+            <button class="btn btn-outline-light btn-sm ml-2 float-left" ng-click="getFullStckDetails()">Summary</button> 
+
+            <button class="btn btn-outline-light btn-sm ml-2 float-right dropdown-toggle " ng-if="is_access == 'Add' || is_access == 'Edit' || is_access == 'Delete'" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa fa-print"></i>PDF
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/tools_machineries">List of Tools and Machineries</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/tools_machineries_purchase">List of Tools and Machineries with Purchase Details</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/cost_tools_machineries">Cost of Tools and Machineries</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/tools_machineries_main_location">List of Tools and Machineries available at Main Location</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/stock_in_hand">Stocks In Hand (ACP)</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/summary_of_material_movements">Summary of Materials Movement  (ACP)</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/acp_materials_inward">Details of Materials Inward (ACP)</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/acp_material_outwards">Details of Materials Outward (ACP)</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/costing_acp_mat_inward">Details Costing of Materials Inward (ACP)</a>
+                <a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/costing_act_mat_outwards">Details Costing of Materials Outward (ACP)</a>
+                <a target="_blank" class="dropdown-item pointer" ng-cloak ng-show="selectedProductCode" href="<?= base_url();?>inventory/gen_detail_matmv_v1/{{selectedProductCode}}">Details of Materials Movements</a>
+            </div>
+
+            <button class="btn btn-outline-light btn-sm ml-2 float-left" ng-click="showModalList()" ng-show="selectedProductCode" data-toggle="title" tooltip="List View" ><i class="fa fa-list pt-1 pb-1"></i></button>
+            <button class="btn btn-outline-light btn-sm ml-2 float-left" ng-click="showModalGrid()" ng-show="selectedProductCode" data-toggle="title" tooltip="Grid View" ><i class="fa fa-th pt-1 pb-1"></i></button>
+            <span uib-dropdown on-toggle="toggled(open)" class="p-0 float-left pl-1" ng-show="selectedProductCode"  ng-click="$event.stopPropagation()" ng-cloak ng-show="listModalView" >
+                <button uib-dropdown-toggle  class="btn btn-outline-light btn-sm" data-toggle="title" tooltip="Filters">Filters</button>
+                <ul class="dropdown-menu p-3 filterDiv" uib-dropdown-menu aria-labelledby="simple-dropdown" ng-model="ModelData.items" >
+                    <li><input type="search" placeholder="Search here.." class="form-control" ng-model="selectedFilter"></li>
+                    <li ><input type="checkbox" ng-model="selectAll" ng-change="changeSelectAll(selectAll)" /> Select All</li>
+                    <div class="ulliscroll"> 
+                        <li ng-repeat="filterRepeat in filterRepeats | filter: selectedFilter" value="{{filterRepeat.name}}">
+                            <input type="checkbox" class="mr-1" ng-model="defaultCheckbox[filterRepeat.name]" ng-change="changeFilter(filterRepeat.name,defaultCheckbox[filterRepeat.name])">{{filterRepeat.name | underscoreless | titlecase}}
+                        </li>
+                    </div>
+                </ul>
+            </span>
+            <div class="col-4 col-sm-1 col-md-1 ml-2 float-left">
+                <input class="form-control page-count mnsp-bg-light mb-1" ng-show="selectedProductCode" ng-model="recordsShowing" ng-change="K_products_mapperchangeRecord()" ng-model-options="{ debounce: 500 }" type="number">
+            </div>
+        </div>
+
+
+        <div class="col-12 mt-2 mnsp-responsive-view">
+            <div class="row">
+                <div class="col-5">
+                    <b class="float-left mt-2" tooltip-placement="right" uib-tooltip="Material Movements">Material Movements</b>
+                    <span class="float-left mt-2" ng-cloak ng-show="K_acc_voucherTotalItems">( {{K_acc_voucherTotalItems}} )</span>
+                    <div class="col-2 float-left">
+                        <input class="form-control page-count mnsp-bg-light mb-1" ng-model="recordsShowing" ng-change="K_products_mapperchangeRecord()" ng-model-options="{ debounce: 500 }" type="number">
+                    </div>
+                </div>
+
+
+                <div class="col-7">
+                    <button type="button" class="btn btn-outline-light p-1 float-right" data-toggle="title" tooltip="Click Arror to See More Menu">  
+                        <i class="fa fa-angle-double-down pull-right mr-1 pt-1" ng-cloak ng-show="isCollapsedTable"  ng-click="isCollapsedTable = !isCollapsedTable"></i>
+                        <i class="fa fa-angle-double-up pull-right mr-1 pt-1" ng-hide="isCollapsedTable" ng-click="isCollapsedTable = !isCollapsedTable"></i>
+                    </button>     
+                    <button class="btn btn-outline-light btn-sm ml-1 mr-1 float-right font-sizes" ng-click="refreshList()" data-toggle="title" tooltip="Add" ><i class="fa fa-refresh pt-1 pb-1"></i>
+                    </button>
+                    <span uib-dropdown on-toggle="toggled(open)" class="p-0 float-right pl-1" ng-click="$event.stopPropagation()" ng-cloak ng-show="listModalView" >
+                        <button uib-dropdown-toggle class="btn btn-outline-light btn-sm ml-1" ><i class="fa fa-ellipsis-v pt-1 pb-1"></i></button>
+                        <ul class="dropdown-menu p-3 filterDiv" style="right:0px;left:auto;" uib-dropdown-menu aria-labelledby="simple-dropdown" ng-model="ModelData.items" >
+                            <button class="btn mnsp-btn-outline-primary btn-sm float-left" ng-click="getFullStckDetails()">Summary</button> 
+
+                            <li class="mnsp_context__divider"></li>
+                            <li><input type="search" placeholder="Search here.." class="form-control" ng-model="selectedFilter"></li>
+                            <li ><input type="checkbox" ng-model="selectAll" ng-change="changeSelectAll(selectAll)" /> Select All</li>
+                            <div class="ulliscroll"> 
+                                <li ng-repeat="filterRepeat in filterRepeats | filter: selectedFilter" value="{{filterRepeat.name}}" ng-show="selectedProductCode">
+                                    <input type="checkbox" class="mr-1" ng-model="defaultCheckbox[filterRepeat.name]" ng-change="changeFilter(filterRepeat.name,defaultCheckbox[filterRepeat.name])">{{filterRepeat.name | underscoreless | titlecase}}
+                                </li>
+                            </div>
+                        </ul>
+                    </span>
+
+                    <span uib-dropdown on-toggle="toggled(open)" class="p-0 float-right pl-1" ng-click="$event.stopPropagation()">
+                        <button uib-dropdown-toggle class="btn btn-outline-light btn-sm ml-1" ><i class="fa fa-print"></i> PDF</button>
+                        <ul class="dropdown-menu filterDiv" style="right:0px;width:350px;left:auto;" uib-dropdown-menu aria-labelledby="simple-dropdown2">
+                            <li class="mnsp_context__divider"></li>
+
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/tools_machineries">List of Tools and Machineries</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/tools_machineries_purchase">List of Tools and Machineries with Purchase Details</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/cost_tools_machineries">Cost of Tools and Machineries</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/tools_machineries_main_location">List of Tools and Machineries available at Main Location</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/stock_in_hand">Stocks In Hand (ACP)</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/summary_of_material_movements">Summary of Materials Movement  (ACP)</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/acp_materials_inward">Details of Materials Inward (ACP)</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/acp_material_outwards">Details of Materials Outward (ACP)</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/costing_acp_mat_inward">Details Costing of Materials Inward (ACP)</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" href="<?= base_url();?>inventory/costing_act_mat_outwards">Details Costing of Materials Outward (ACP)</a></li>
+                            <li><a target="_blank" class="dropdown-item pointer" ng-cloak ng-show="selectedProductCode" href="<?= base_url();?>inventory/gen_detail_matmv_v1/{{selectedProductCode}}">Details of Materials Movements</a></li>
+                        </ul>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mnsp-border-primary " uib-collapse="isCollapsedTable"> 
+        <div class="col-md-3 mt-2">
+            <div class="input-group">
+                <div class="input-group-append">
+                    <div class="input-group-text mnsp-bg-primary"><i class="fa fa-calendar"></i></div>
+                </div>
+                <input type="date"  class="form-control" data-toggle="tooltip" title="Select From Date" placeholder="Select From Date" ng-model="fromDate" ng-model-options="{ updateOn: 'blur' }" name="date" id="fromDate" autocomplete="off">
+                <div class="input-group-append">
+                    <div class="input-group-text mnsp-bg-primary pointer" ng-if="selectedProductCode" ng-click="searchMM()"><i class="fa fa-long-arrow-right"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mt-2">
+            <div class="input-group">
+                <div class="input-group-append">
+                    <div class="input-group-text mnsp-bg-primary"><i class="fa fa-calendar"></i></div>
+                </div>
+                <input type="date"  class="form-control" data-toggle="tooltip" title="Select To Date" placeholder="Select To Date" ng-model="toDate" ng-model-options="{ updateOn: 'blur' }" name="date" id="todate" autocomplete="off">
+                <div class="input-group-append">
+                    <div class="input-group-text mnsp-bg-primary pointer" ng-if="selectedProductCode" ng-click="searchMM()"><i class="fa fa-long-arrow-right"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-12 mt-2 mt-2">
+            <div class="form-group">
+                <div class="input-group">
+                    <input type="text" class="form-control" data-toggle="tooltip"title=" Enter Product name"placeholder="Enter Product name"ng-model="selectedProduct"ng-model-options="{ debounce: 500 }"name="product" autocomplete="off"id="product"ng-class="{'is-invalid':frm_K_doc_content.product.$error.required &&frm_K_doc_content.product.$touched}"required>
+                    <div class="input-group-append">
+                        <div class="input-group-text mnsp-bg-primary pointer" ng-click="searchProducts()"><i class="fa fa-search" aria-hidden="true"></i></div>
+                    </div>
+                </div>
+                <div class="suggestion-div mnsp-suggestions" ng-show="showSuggestions" >
+                    <p class="mb-12 pl-4 pr-4 pt-2 pb-2 mnsp-bg-primary">Suggestions</p>
+                    <div class="p-1 pr-1">
+                        <table>
+                            <thead class="mnsp-bg-secondary">
+                                <tr class="text-center">
+                                    <th>Category
+                                        <input type="text" class="form-control" ng-model="searchPro.category">
+                                    </th>
+                                    <th>Product name
+                                        <input type="text" class="form-control" ng-model="searchPro.product_name">
+                                    </th>
+                                    <th>Unit
+                                        <input type="text" class="form-control" ng-model="searchPro.unit">
+                                    </th>
+                                    <th>Specification
+                                        <input type="text" class="form-control" ng-model="searchPro.size">
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="mnsp-bg-hover-light pointer" ng-repeat="item in productList | filter:searchPro " ng-click="selectProduct(item)">
+                                    <td>{{item.category}}</td>
+                                    <td>{{item.product_name}}</td>
+                                    <td class="text-center">{{item.unit}}</td>
+                                    <td class="text-center">{{item.size}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mt-2">
+            <ul class="pull-right" uib-pagination  ng-cloak ng-show="K_products_mappershowPagination" total-items="K_products_mapperTotalItems" items-per-page="recordsShowing" ng-model="CurrentPage" max-size="maxpageSize" class="table-pagination pagination-sm" ng-change="K_products_mapperpageChanged()" boundary-link-numbers="true" previous-text="‹" next-text="› " rotate="false"></ul>
+        </div>
+        <div class="col-md-2 mb-2 float-left mt-2"  ng-cloak ng-show="K_acc_vouchertableData[0]">
+            
+        </div>
+        <div class="col-md-6 mt-2 mb-2">
+            <div class="input-group" ng-cloak ng-show="K_acc_vouchertableData[0]">  
+                <input type="search" placeholder="Search here.." class="form-control pt-2"
+                ng-keypress="GotoMyFunction($event,'globalSearch')" ng-model="k_materialMovementselectedSearch">
+                <!-- <div class="input-group-append">
+                    <div class="input-group-text mnsp-bg-primary pointer" ng-click="searchSelectedmm(k_materialMovementselectedSearch)" data-toggle="title" tooltip="Search">
+                        <i class="fa fa-search"></i>
+                    </div>
+                </div> -->
+            </div>      
+        </div>
+    </div>
+
+    <div class="row mt-2" width="100" >
+        <div class="col-sm-12 col-md-12   text-nowrap mnsp-table-view" ng-cloak ng-show="listModalView" id="table_divHt" >
+            <div class="row mt-3" ng-cloak ng-show="errorMsg">
+                <div class="col-md-4"></div>
+                <div class="col-md-4 mnsp-bg-light pt-2 pb-2">
+                    <h6 class="text-center">{{errorMsg}}</h6>
+                </div>
+                <div class="col-md-4"></div>
+            </div>
+            <div class="row mt-2" width="100" ng-cloak ng-show="K_acc_vouchertableData[0]" >
+                <div class="col-sm-12 col-md-12   text-no-wrap" ng-cloak ng-show="listModalView">
+                    <table class="table table-striped " style="overflow-x:auto;">
+                        <thead class="mnsp-bg-tertiary tableFixHead">
+                            <tr class="text-center">
+                                <th ng-cloak ng-show="defaultCheckbox['edit']">View</th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['slno']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'slno'; sortReverse = !sortReverse">
+                                    Slno
+                                    <span ng-cloak ng-show="sortType == 'slno' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'slno' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.slno" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['vouchercode']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'vouchercode'; sortReverse = !sortReverse">
+                                    Voucher Code
+                                    <span ng-cloak ng-show="sortType == 'vouchercode' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'vouchercode' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.vouchercode" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['voucherno']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'voucherno'; sortReverse = !sortReverse">
+                                    Voucher no
+                                    <span ng-cloak ng-show="sortType == 'voucherno' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'voucherno' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.voucherno" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['date']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'date'; sortReverse = !sortReverse">
+                                    Date
+                                    <span ng-cloak ng-show="sortType == 'date' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'date' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.date" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['ref_code']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'ref_code'; sortReverse = !sortReverse">
+                                    REF Code
+                                    <span ng-cloak ng-show="sortType == 'ref_code' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'ref_code' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.ref_code" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['partyname']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'partyname'; sortReverse = !sortReverse">
+                                    Party Name
+                                    <span ng-cloak ng-show="sortType == 'partyname' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'partyname' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.partyname" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['inward']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'inward'; sortReverse = !sortReverse">
+                                    Inward
+                                    <span ng-cloak ng-show="sortType == 'inward' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'inward' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.inward" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['outward']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'outward'; sortReverse = !sortReverse">
+                                    Outward
+                                    <span ng-cloak ng-show="sortType == 'outward' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'outward' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.outward" autocomplete="off" align="center">
+                                </th>
+                                <th ng-cloak ng-show="defaultCheckbox['totalCount']">Total</th>
+
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['created_by']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'created_by'; sortReverse = !sortReverse">
+                                    Created By
+                                    <span ng-cloak ng-show="sortType == 'created_by' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'created_by' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.created_by" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['created_at']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'created_at'; sortReverse = !sortReverse">
+                                    Created At
+                                    <span ng-cloak ng-show="sortType == 'created_at' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'created_at' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.created_at" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['updated_by']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'updated_by'; sortReverse = !sortReverse">
+                                    Updated By
+                                    <span ng-cloak ng-show="sortType == 'updated_by' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'updated_by' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.updated_by" autocomplete="off" align="center">
+                                </th>
+                                <th scope="col" ng-cloak ng-show="defaultCheckbox['updated_at']"><a href="#" class=" pt-1 pb-1 text-light" ng-click="sortType = 'updated_at'; sortReverse = !sortReverse">
+                                    Updated At
+                                    <span ng-cloak ng-show="sortType == 'updated_at' && !sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                    <span ng-cloak ng-show="sortType == 'updated_at' && sortReverse"><i class=" pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                    <input class=" pt-1 pb-1 tableSearch p-1 form-control" type="text"  placeholder="" name="search" ng-model="search.updated_at" autocomplete="off" align="center">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="item in resultValue = ( K_acc_vouchertableData |  filter: search | orderBy:sortType:sortReverse | filter:k_materialMovementselectedSearch)" ng-class="{'table-row-light': selectedtblRow == $index}" >
+                                <td ng-click="$event.stopPropagation()" ng-cloak ng-show="defaultCheckbox['edit']">
+                                    <button class="btn mnsp-btn-outline-secondary btn-sm" ng-click="toggleTableMenu(item, $index)" tooltip-placement="right" uib-tooltip="Record Operations"><i class="fa fa-ellipsis-v" ></i></button>
+                                    <ul class="mnsp-table-options no-points" ng-cloak ng-show="item.menutoggle">
+                                        <li ng-repeat="m in menuOpt" class="mnsp-table-options-list pointer {{m.class_menu}}" ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}" ng-click="callFunction(m.PlanOfAction,m,item)" ng-disabled="m.Enable == false" ng-if="m.MenuName == 'View' || item.vouchercode" tooltip-placement="top" uib-tooltip="{{m.tooltip}}"><i class="{{m.icon}}"></i>  {{m.MenuName}} <i class="{{m.MenuIcon}} pull-right"></i>
+                                        </li>
+                                    </ul>
+                                </td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['slno']">{{item.slno}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['vouchercode']">{{item.vouchercode}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['voucherno']">{{item.voucherno}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['date']">{{item.date}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['ref_code']">{{item.ref_code}}</td>
+                                <td class="" ng-cloak ng-show="defaultCheckbox['partyname']">{{item.partyname}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['inward']">{{item.inward}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['outward']">{{item.outward}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['totalCount']">{{item[cols]}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['created_by']">{{item.created_by}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['created_at']">{{item.created_at}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['updated_by']">{{item.updated_by}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['updated_at']">{{item.updated_at}}</td>
+
+                            </tr>
+
+                            <tr class="bg-warning">
+                                <td ng-cloak ng-show="defaultCheckbox['edit']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['slno']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['date']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['vouchercode']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['voucherno']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['partyname']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['ref_code']"></td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['inward']">{{totalInward}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['outward']">{{totalOutward}}</td>
+                                <td class="text-center" ng-cloak ng-show="defaultCheckbox['totalCount']">{{totalCount | number:2}}</td>
+                                <td ng-cloak ng-show="defaultCheckbox['created_by']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['created_at']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['updated_by']"></td>
+                                <td ng-cloak ng-show="defaultCheckbox['updated_at']"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 mnsp-responsive-view" ng-cloak ng-show="listModalView">
+            <div class="row mnsp-border mt-1" ng-repeat="item in K_acc_vouchertableData" ng-cloak ng-show="K_acc_vouchertableData">
+                <div class=" pt-1 pb-1 col-5 mnsp-bg-primary">
+                    <p class="mb-0"><b>SlNo </b></p>
+                </div>
+                <div class=" pt-1 pb-1 col-7 mnsp-bg-primary">
+                    <div class="pull-left">
+                        <p class="mb-0"> : {{$index+1}}</p>
+                    </div>
+                    <div class="pull-right"  ng-click="$event.stopPropagation()">
+                        <button class="btn mnsp-btn-outline-secondary btn-sm" ng-click="toggleGridMenu(item, $index)" tooltip-placement="left" uib-tooltip="Record Operations"><i class="fa fa-ellipsis-v" ></i></button>
+                        <ul class="mnsp-grid-options no-points" ng-cloak ng-show="item.menugridtoggle">
+                            <li ng-repeat="m in menuOpt" class="mnsp-table-options-list pointer {{m.class_menu}}" ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}" ng-click="callFunction(m.PlanOfAction,m,item)" ng-disabled="m.Enable == false" ng-if="m.MenuName == 'View' || item.vouchercode" tooltip-placement="top" uib-tooltip="{{m.tooltip}}"><i class="{{m.icon}}"></i>  {{m.MenuName}} <i class="{{m.MenuIcon}} pull-right"></i>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div ng-cloak ng-show="defaultCheckbox['vouchercode']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Voucher Code </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['vouchercode']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.vouchercode}}</p>
+                </div>
+
+                <div ng-cloak ng-show="defaultCheckbox['voucherno']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Voucher Numberdate </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['voucherno']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.voucherno}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['date']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Date </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['date']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.date}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['ref_code']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>REF Code </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['ref_code']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.ref_code}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['partyname']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Party Name </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['partyname']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.partyname}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['inward']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Inward </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['inward']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.inward}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['outward']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Outward </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['outward']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.outward}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['created_by']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Created By </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['created_by']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.created_by}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['created_at']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Created At </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['created_at']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.created_at}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['updated_by']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Updated By </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['updated_by']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.updated_by}}</p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['updated_at']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                    <p class="mb-0"><b>Updated At </b></p>
+                </div>
+                <div ng-cloak ng-show="defaultCheckbox['updated_at']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                    <p class="mb-0"> : {{item.updated_at}}</p>
+                </div>
+            </div>
+        </div>
+        <div ng-cloak ng-show="gridModalView" style="width:100%;">
+            <div class="row table-header">
+                <div class="col-12 col-sm-12 col-md-12 ml-3">
+                    <div class="row mnsp-border mt-1" ng-repeat="item in K_acc_vouchertableData">
+                        <div class=" pt-1 pb-1 col-5 mnsp-bg-primary">
+                            <p class="mb-0"><b>SlNo </b></p>
+                        </div>
+                        <div class=" pt-1 pb-1 col-7 mnsp-bg-primary">
+                            <div class="pull-left">
+                                <p class="mb-0"> : {{$index+1}}</p>
+                            </div>
+                            <div class="pull-right"  ng-click="$event.stopPropagation()">
+                                <button class="btn mnsp-btn-outline-secondary btn-sm" ng-click="toggleGridMenu(item, $index)" tooltip-placement="left" uib-tooltip="Record Operations"><i class="fa fa-ellipsis-v" ></i></button>
+                                <ul class="mnsp-grid-options no-points" ng-cloak ng-show="item.menugridtoggle">
+                                    <li ng-repeat="m in menuOpt" class="mnsp-table-options-list pointer {{m.class_menu}}" ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}" ng-click="callFunction(m.PlanOfAction,m,item)" ng-disabled="m.Enable == false" ng-if="m.MenuName == 'View' || item.vouchercode" tooltip-placement="top" uib-tooltip="{{m.tooltip}}"><i class="{{m.icon}}"></i>  {{m.MenuName}} <i class="{{m.MenuIcon}} pull-right"></i>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['vouchercode']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Voucher Code </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['vouchercode']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.vouchercode}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['voucherno']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Voucher No </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['voucherno']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.voucherno}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['date']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Date </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['date']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.date}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['ref_code']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>REF Code </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['ref_code']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.ref_code}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['partyname']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Party Name </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['partyname']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.partyname}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['inward']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Inward</b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['inward']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.inward}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['outward']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Outward </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['outward']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.outward}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['totalCount']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Total</b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['totalCount']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> :{{item[cols]}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['created_by']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Created By </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['created_by']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.created_by}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['created_at']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Created At </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['created_at']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.created_at}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['updated_by']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Updated By </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['updated_by']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.updated_by}}</p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['updated_at']" class=" mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Updated At </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['updated_at']" class=" mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0"> : {{item.updated_at}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script language="javascript" type="text/javascript">
+
+    var sidebar = document.getElementById("table_divHt");
+    sidebar.style.height = window.innerHeight - (45 + 100+ 80)+ "px";
+
+    window.onresize = function() {
+        var sidebar = document.getElementById("table_divHt");
+        sidebar.style.height = window.innerHeight - (45 + 100+ 80)+ "px";
+    }
+
+    var collVar = true;
+
+    function collapseDocSidebar()
+    {
+        var mainSideCont = document.getElementById("mainSideContainer");
+        var mainDataCont = document.getElementById("mainDataContainer");
+
+        if(collVar == true)
+        {
+            if(mainSideCont)
+            {
+                mainSideCont.style.maxWidth = "0%";
+            }
+
+            if(mainDataCont)
+            {
+                mainDataCont.style.minWidth = "99%";
+            }
+
+            collVar = false;
+        }
+        else if(collVar == false)
+        {
+            if(mainSideCont)
+            {
+                mainSideCont.style.maxWidth = "16.666667%";
+            }
+
+            if(mainDataCont)
+            {
+                mainDataCont.style.minWidth = "83.333333%";
+            }
+
+            collVar = true;
+        }
+    }
+</script>
+<script>
+    app.controller("K_acc_voucherCtrl",['$scope','server','$uibModal','$rootScope',function($scope,server,$uibModal,$rootScope)
+    {
+        if(Details)
+        {
+            $rootScope.is_access = Details.is_access;
+
+            if($rootScope.is_access == "View" || $rootScope.is_access == "Add")
+            {
+                $scope.viewOpt = true;
+                $scope.editOpt = false;
+                $scope.delOpt = false;
+            }
+            else if($rootScope.is_access == "Edit")
+            {
+                $scope.viewOpt = true;
+                $scope.editOpt = true;
+                $scope.delOpt = false;
+            }
+            else if($rootScope.is_access == "Delete")
+            {
+                $scope.viewOpt = true;
+                $scope.editOpt = true;
+                $scope.delOpt = true;
+            }
+        }
+
+        $scope.isCollapsedTable = false;
+        $scope.filterRepeats = {};
+
+
+        $scope.toggleSide = function()
+        {
+            $scope.canToggle = !$scope.canToggle;
+        }
+
+        $scope.isCollapsedTable = false;
+        $scope.filterRepeats = {};
+        $scope.defaultCheckbox = {};
+        $scope.defaultCheckbox = {};
+
+        $scope.collapseFun = function(){
+
+            if($scope.isCollapsedTable == true){
+                var sidebar = document.getElementById("table_divHt");
+                sidebar.style.height = window.innerHeight - (45 + 100+ 80)+ "px";
+
+                window.onresize = function() {
+                    var sidebar = document.getElementById("table_divHt");
+                    sidebar.style.height = window.innerHeight - (45 + 100+ 80)+ "px";
+                };
+            }
+            else{
+                var sidebar = document.getElementById("table_divHt");
+                sidebar.style.height = window.innerHeight - (45 + 79 + 30)+ "px";
+
+                window.onresize = function() {
+                    var sidebar = document.getElementById("table_divHt");
+                    sidebar.style.height = window.innerHeight - (45 + 79 + 30)+ "px";
+                };
+            }
+            this.isCollapsedTable = !this.isCollapsedTable;
+
+            $scope.saveViewSettings();
+        }
+        $scope.GotoMyFunction = function (t,goto_callback)
+        {
+            if (event.which === 13) 
+            {
+                if(goto_callback === 'globalSearch')
+                {
+                    $scope.searchSelectedmm();
+                }
+            }
+        }
+        $scope.filterRepeats = [
+            {name : "slno", id : 'id_slno', default : true, multiple : 'and'},
+            {name : 'date', id : 'id_date', default : true, multiple : 'and'},
+            {name : 'vouchercode', id : 'id_vouchercode', default : false, multiple : 'and'},
+            {name : 'voucherno', id : 'id_voucherno', default : false, multiple : 'and'},
+            {name : 'partyname', id : 'id_partyname', default : true, multiple : 'and'},
+            {name : 'ref_code', id : 'id_ref_code', default : false, multiple : 'and'},
+            {name : 'inward', id : 'id_inward', default : true, multiple : 'and'},
+            {name : 'outward', id : 'id_outward', default : true, multiple : 'and'},
+            {name : 'totalCount', id : 'id_totalCount', default : true, multiple : 'and'},
+            {name : 'created_by'},
+            {name : 'created_at'},
+            {name : 'updated_by'},
+            {name : 'updated_at'},
+            {name : 'edit', default : true}
+        ];
+        angular.forEach($scope.filterRepeats,function(value,key){
+            if(value.default)
+            {
+                $scope.defaultCheckbox[value.name] = true;
+            }
+        });
+        $scope.ModelData = [];
+        angular.forEach($scope.filterRepeats,function(value,key){
+            $scope.ModelData[key] = true;
+        });
+
+
+        $scope.rowHighlight = function(num)
+        {
+            $scope.selectedtblRow = num;
+        }
+
+        $scope.changeSelectAll = function(type)
+        {  
+            angular.forEach($scope.filterRepeats,function(value,key){
+                if(type == true)
+                {
+                    $scope.ModelData[key] = true;
+                }
+                else
+                {
+                    $scope.ModelData[key] = false;
+                }
+            });
+            $scope.defaultCheckbox['slno'] = type;
+            $scope.defaultCheckbox['date'] = type;
+            $scope.defaultCheckbox['vouchercode'] = type;
+            $scope.defaultCheckbox['voucherno'] = type;
+            $scope.defaultCheckbox['partyname'] = type;
+            $scope.defaultCheckbox['ref_code'] = type;
+            $scope.defaultCheckbox['inward'] = type;
+            $scope.defaultCheckbox['outward'] = type;
+            $scope.defaultCheckbox['totalCount'] = type;
+            $scope.defaultCheckbox['created_by'] = type;
+            $scope.defaultCheckbox['created_at'] = type;
+            $scope.defaultCheckbox['updated_by'] = type;
+            $scope.defaultCheckbox['updated_at'] = type;
+            $scope.defaultCheckbox['edit'] = type;
+
+            $scope.saveViewSettings();
+        }
+
+        $scope.listModalView = true;
+        $scope.gridModalView = false;
+        $scope.showModalList = function(){
+            $scope.listModalView = true;
+            $scope.gridModalView = false;
+            $scope.saveViewSettings();
+        }
+        $scope.showModalGrid = function(){
+            $scope.gridModalView = true;
+            $scope.listModalView = false;
+            $scope.saveViewSettings();
+        }
+
+        $scope.recordsShowing = 20;
+        $scope.itemsperPage = 20;
+        $scope.maxpageSize = 5;
+        $scope.CurrentPage = 1;
+        $scope.sr = 0;
+        $scope.er = $scope.recordsShowing;
+        $scope.k_materialMovementselectedSearch = "";
+        $scope.selectedColumn =$scope.filterRepeats[5].name;
+
+        $scope.fromDate = "";
+
+        $scope.toDate = "";
+
+        $scope.searchProducts = function()
+        {
+            $rootScope.ShowLoader = true;
+            $scope.searchData = {
+                key : $scope.selectedProduct 
+            }
+            server.upload("document_managements_api/search_K_products",$scope.searchData,function(response){
+                if(response.data.success === true)
+                {
+                    if(response.data.content.Result == true)
+                    {
+                        $scope.showSuggestions = true;
+                        $rootScope.ShowLoader = false;
+                        $scope.productList = response.data.content.Data.list;
+                    }
+                    else
+                    {
+                        $rootScope.ShowLoader = false;
+                        notify(false,response.data.content.Message);
+                        $scope.productList = "";
+                    }
+                }
+                else
+                {
+                    $rootScope.ShowLoader = false;
+
+                }
+            },function(data){
+                $rootScope.ShowLoader = false;
+
+            });
+        }
+
+        $scope.viwData = {
+             view_code : "",
+             view_description : "SDLC Design View",
+             records_showing : "",
+             filters : "",
+             column_value : "",
+             list_view : true,
+             grid_view : false,
+             options_collapse : false,
+         }
+ 
+         $scope.vsData = {
+             user_id  : "",
+             QgSDBZ : "",
+             view_data : $scope.viwData
+         } 
+ 
+           if(Details)
+           {
+               $scope.viewCode = Details.view_code;
+           }
+           
+         $scope.saveViewSettings = function()
+         {
+             if($scope.viewCode)
+             {
+                 $scope.viwData.view_code = $scope.viewCode;
+             }
+             
+             if($scope.recordsShowing)
+             {
+                 $scope.viwData.records_showing = $scope.recordsShowing;
+             }
+             
+             if($rootScope.currentProjectCode)
+             {
+                 $scope.vsData.QgSDBZ = $rootScope.currentProjectCode;
+             }
+             
+             if($rootScope.currentUserEmail)
+             {
+                 $scope.vsData.user_id = $rootScope.currentUserEmail;
+             }
+             
+             if($scope.defaultCheckbox)
+             {
+                 $scope.viwData.filters = $scope.defaultCheckbox;
+             }
+             
+             if($scope.selectedColumn)
+             {
+                 $scope.viwData.column_value = $scope.selectedColumn;
+             }
+             
+             $scope.viwData.list_view = $scope.listModalView;
+             $scope.viwData.grid_view = $scope.gridModalView;
+             
+             $scope.viwData.options_collapse = $scope.isCollapsedTable;
+             
+             if($scope.viwData.view_code && $scope.vsData.QgSDBZ && $scope.vsData.user_id)
+             {
+                 $rootScope.ShowLoader = true;
+                 
+                 server.upload("profiles_api/save_view_settings",$scope.vsData,function(response){
+                     if(response.data.success == true)
+                     {
+                         if(response.data.content.Result)
+                         {
+                             $rootScope.ShowLoader = false;
+                         }
+                         else
+                         {
+                             $rootScope.ShowLoader = false;
+                             notify(false,response.data.content.Message);
+                         }
+                     }
+                     else
+                     {
+                         $rootScope.ShowLoader = false;
+                     }
+                 },function(data){
+                     $rootScope.ShowLoader = false;
+                 });
+             }
+             else
+             {
+             notify(true,"Unable to save default settings.!!");
+             }
+         }
+
+
+         $scope.changeFilter = function(name,type)
+         {
+             $scope.defaultCheckbox[name] = type;
+             $scope.saveViewSettings();
+         }
+
+        $scope.k_materialMovementList = function(data){
+            $rootScope.ShowLoader = true;
+            server.upload("material_movements_api/get_reports_bypromappercode",data,function(response){
+                if(response.data.success === true){
+                    if(response.data.content.Result == true){
+                        $rootScope.ShowLoader = false;
+                        $scope.K_acc_vouchertableData = response.data.content.Data.list;
+                        $scope.K_products_mappertableColumns = Object.keys($scope.K_acc_vouchertableData[0]);
+
+                        $scope.totalInward = response.data.content.t_inward;
+                        $scope.totalOutward = response.data.content.t_outward;
+
+                        $scope.totalCount = $scope.totalInward - $scope.totalOutward;
+
+                        if($scope.K_acc_vouchertableData){
+                            if($scope.K_acc_vouchertableData.length >= $scope.recordsShowing){
+                                $scope.K_products_mappershowPagination = true;
+                            }
+                        }
+                        if($scope.K_acc_vouchertableData){
+                            $scope.K_products_mapperTotalItems = response.data.content.rec_count;
+                        }
+
+                        $scope.errorMsg = "";
+                    }
+                    else{
+                        $rootScope.ShowLoader = false;
+                        $scope.errorMsg = response.data.content.Message;
+                        $scope.K_acc_vouchertableData = [];
+                    }
+                }
+                else{
+                    $rootScope.ShowLoader = false;
+
+                }
+            },function(data){
+                $rootScope.ShowLoader = false;
+
+            });
+        }
+
+        $scope.loadWithParams = function()
+        {   
+            $scope.fromDate
+            $scope.toDate
+
+            $scope.sr = 0;
+            $scope.er = $scope.recordsShowing;
+            $scope.par = {
+                starting_record : $scope.sr,
+                no_of_records : $scope.er,
+                key : $scope.k_materialMovementselectedSearch,
+                product_code : $scope.selectedProductCode,
+                fdate : $scope.fromDate,
+                tdate : $scope.toDate
+            };
+
+            $scope.k_materialMovementList($scope.par);
+        }
+
+        $scope.getViewSettings = function(type)
+        {
+             $scope.gtData = {
+                 user_id : $rootScope.currentUserId,
+                 QgSDBZ :  $rootScope.currentProjectCode,
+                 view_code : $scope.viewCode
+             }
+ 
+             server.upload("profiles_api/get_view_settings",$scope.gtData,function(response){
+                 if(response.data.success == true)
+                 {
+                     if(response.data.content.Result)
+                     {
+                         $rootScope.ShowLoader = false;
+                         $scope.viewSettingsData = response.data.content.Data;
+ 
+                         if($scope.viewSettingsData)
+                         {
+                             if($scope.viewSettingsData.filters)
+                             {
+                                 $scope.savedFilters = $scope.viewSettingsData.filters;
+                                 angular.forEach($scope.filterRepeats,function(value,key){
+                                     if(value.default)
+                                     {
+                                         $scope.defaultCheckbox[value.name] = false;
+                                     }
+                                 });
+                             }
+
+
+                            if($scope.savedFilters.slno == '1')
+                            {
+                                $scope.defaultCheckbox.slno = true;   
+                            }
+
+                            if($scope.savedFilters.date == '1')
+                            {
+                                $scope.defaultCheckbox.date = true;   
+                            }
+
+                            if($scope.savedFilters.vouchercode == '1')
+                            {
+                                $scope.defaultCheckbox.vouchercode = true;   
+                            }
+
+                            if($scope.savedFilters.voucherno == '1')
+                            {
+                                $scope.defaultCheckbox.voucherno = true;   
+                            }
+
+                            if($scope.savedFilters.partyname == '1')
+                            {
+                                $scope.defaultCheckbox.partyname = true;   
+                            }
+
+                            if($scope.savedFilters.ref_code == '1')
+                            {
+                                $scope.defaultCheckbox.ref_code = true;   
+                            }
+
+                            if($scope.savedFilters.inward == '1')
+                            {
+                                $scope.defaultCheckbox.inward = true;   
+                            }
+
+                            if($scope.savedFilters.outward == '1')
+                            {
+                                $scope.defaultCheckbox.outward = true;   
+                            }
+
+                            if($scope.savedFilters.totalCount == '1')
+                            {
+                                $scope.defaultCheckbox.totalCount = true;   
+                            }
+
+                            if($scope.savedFilters.created_by == '1')
+                            {
+                                $scope.defaultCheckbox.created_by = true;   
+                            }
+
+                            if($scope.savedFilters.created_at == '1')
+                            {
+                                $scope.defaultCheckbox.created_at = true;   
+                            }
+
+                            if($scope.savedFilters.updated_by == '1')
+                            {
+                                $scope.defaultCheckbox.updated_by = true;   
+                            }
+
+                            if($scope.savedFilters.updated_at == '1')
+                            {
+                                $scope.defaultCheckbox.updated_at = true;   
+                            }
+
+                            if($scope.savedFilters.edit == '1')
+                            {
+                                $scope.defaultCheckbox.edit = true;   
+                            }
+
+                            if($scope.viewSettingsData.column_value)
+                            {
+                                $scope.selectedColumn = $scope.viewSettingsData.column_value;
+                            }
+
+                            if($scope.viewSettingsData.grid_view == '1')
+                            {
+                                $scope.gridModalView = true;
+                                $scope.listModalView = false;
+                            }
+
+                            if($scope.viewSettingsData.list_view == '1')
+                            {
+                                $scope.listModalView = true;
+                                $scope.gridModalView = false;
+                            }
+
+                            if($scope.viewSettingsData.options_collapse == '1')
+                            {
+                                $scope.isCollapsedTable = true;
+                            }
+
+                            if($scope.viewSettingsData.records_showing)
+                            {
+                                $scope.recordsShowing = parseInt($scope.viewSettingsData.records_showing);
+                                $scope.er = $scope.recordsShowing;
+                            }
+
+
+                            $scope.loadWithParams();
+                        }
+                        else
+                        {
+                            $scope.loadWithParams();
+                        }
+                    }
+                    else
+                    {
+                        $rootScope.ShowLoader = false;
+                        $scope.loadWithParams();
+                    }
+                }
+                else
+                {
+                    $rootScope.ShowLoader = false;
+                    $scope.loadWithParams();
+                }
+            },function(data){
+                $rootScope.ShowLoader = false;
+                $scope.loadWithParams();
+            });
+        }
+ 
+        $scope.$watch('globalFinancialYearsList', function(newVal, oldVal){
+            if($rootScope.globalFinancialYearsList)
+            {
+                angular.forEach($rootScope.globalFinancialYearsList,function(value,key){
+                    if(value.default == true)
+                    {
+                        $scope.fromDate = new Date(value.from);
+                        $scope.toDate = new Date(value.to);
+
+                        console.log($scope.fromDate);
+                    }
+                });
+            }
+        }, true);
+
+        $scope.selectProduct = function(data)
+        {
+            $scope.searchSelected = false;
+            $scope.showSuggestions = false;
+            $scope.selectedProduct = data.product_name;
+            $scope.selectedProductCode = data.code;
+
+            $scope.sr = 0;
+            $scope.er = $scope.recordsShowing;
+            $scope.par = {
+                starting_record : $scope.sr,
+                no_of_records : $scope.er,
+                key : $scope.k_materialMovementselectedSearch,
+                product_code : $scope.selectedProductCode,
+                fdate : $scope.fromDate,
+                tdate : $scope.toDate
+            };
+
+            //$scope.k_materialMovementList($scope.par);
+
+            $scope.getViewSettings();
+        }
+
+        $scope.searchMM = function()
+        {
+            $scope.sr = 0;
+            $scope.er = $scope.recordsShowing;
+            $scope.par = {
+                starting_record : $scope.sr,
+                no_of_records : $scope.er,
+                key : $scope.k_materialMovementselectedSearch,
+                product_code : $scope.selectedProductCode,
+                fdate : $scope.fromDate,
+                tdate : $scope.toDate
+            };
+            $scope.k_materialMovementList($scope.par);
+        }
+
+        $scope.refreshList = function()
+        {
+            $scope.fdate = "";
+            $scope.tdate = "";
+            $scope.k_materialMovementselectedSearch = "";
+
+            $scope.sr = 0;
+            $scope.er = $scope.recordsShowing;
+            $scope.par = {
+                starting_record : $scope.sr,
+                no_of_records : $scope.er,
+                key : "",
+                product_code : $scope.selectedProductCode,
+                fdate : "",
+                tdate : ""
+            };
+            $scope.k_materialMovementList($scope.par);
+        }
+
+        $scope.K_products_mapperchangeRecord = function(){
+            $scope.sr = 0;
+            $scope.er = $scope.recordsShowing;
+            $scope.par = {
+                starting_record : $scope.sr,
+                no_of_records : $scope.er,
+                key : $scope.k_materialMovementselectedSearch,
+                product_code : $scope.selectedProductCode,
+                fdate : $scope.fromDate,
+                tdate : $scope.toDate
+            };
+            $scope.k_materialMovementList($scope.par);
+        }
+        $scope.K_products_mapperpageChanged = function() {
+            if($scope.CurrentPage > 1){
+                $scope.sr = ($scope.CurrentPage * $scope.er) - $scope.er;
+                $scope.er = $scope.er;
+                $scope.par = {
+                    starting_record : $scope.sr,
+                    no_of_records : $scope.er,
+                    key : $scope.k_materialMovementselectedSearch,
+                    product_code : $scope.selectedProductCode,
+                    fdate : $scope.fromDate,
+                    tdate : $scope.toDate
+                };
+                $scope.k_materialMovementList($scope.par);
+            }
+            else if($scope.CurrentPage === 1){
+                $scope.sr = 0;
+                $scope.er = $scope.recordsShowing;
+                $scope.par = {
+                    starting_record : $scope.sr,
+                    no_of_records : $scope.er,
+                    key : $scope.k_materialMovementselectedSearch,
+                    product_code : $scope.selectedProductCode,
+                    fdate : $scope.fromDate,
+                    tdate : $scope.toDate
+                };
+                $scope.k_materialMovementList($scope.par);
+            }
+            else{
+                $scope.sr = $scope.sr - $scope.er;
+                $scope.er = $scope.recordsShowing;
+                $scope.par = {
+                    starting_record : $scope.sr,
+                    no_of_records : $scope.er,
+                    key : $scope.k_materialMovementselectedSearch,
+                    product_code : $scope.selectedProductCode,
+                    fdate : $scope.fromDate,
+                    tdate : $scope.toDate
+                };
+                $scope.k_materialMovementList($scope.par);
+            }
+        };
+
+        $scope.getFullStckDetails = function()
+        {
+            $uibModal.open({
+                templateUrl: "summaryStocks.html",
+                controller: "summaryStocksCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.callFunction = function(func,opt,data)
+        {
+            if(opt.Enable == true)
+            {
+                if(func == "view")
+                {
+                    if(data.inward)
+                    {
+                        window.open(app_path+"k_document_management/ddoc/"+data.vouchercode+"/6Gay28","_blank");
+                    }
+
+                    if(data.outward)
+                    {
+                        window.open(app_path+"k_document_management/ddoc/"+data.vouchercode+"/GasABD","_blank");
+                    }
+                }
+                else if(func == "voucher")
+                {
+                    $scope.openVoucherEntries(data.vouchercode);
+                }
+            }
+
+            $scope.dismissMenu();
+        }
+
+        $scope.tableRow = [];
+
+        $scope.tblArrMen=[];
+        $scope.toggleTableMenu = function(item,index)
+        {
+            $scope.selectedtblRow = index;
+            $scope.tblArrMen.push(index);
+
+            if($scope.tblArrMen[0] == $scope.tblArrMen[1])
+            {
+                item.menutoggle = !item.menutoggle;
+                $scope.tableRow.menutoggle = true;
+                $scope.tblArrMen = [];
+            }
+            else if($scope.tblArrMen[1] == index)
+            {
+                item.menutoggle = !item.menutoggle;
+                $scope.tableRow.menutoggle = false;
+                $scope.tblArrMen = [];
+            }
+            else
+            {
+                item.menutoggle = !item.menutoggle;
+                $scope.tableRow.menutoggle = false;
+            }
+
+            $scope.tableRow = {};
+            $scope.tableRow = item;
+        }
+        $scope.toggleGridMenu = function(item,index)
+        {
+            $scope.tblArrMen.push(index);
+
+            if($scope.tblArrMen[0] == $scope.tblArrMen[1])
+            {
+                item.menugridtoggle = !item.menugridtoggle;
+                $scope.tableRow.menugridtoggle = true;
+                $scope.tblArrMen = [];
+            }
+            else if($scope.tblArrMen[1] == index)
+            {
+                item.menugridtoggle = !item.menugridtoggle;
+                $scope.tableRow.menugridtoggle = false;
+                $scope.tblArrMen = [];
+            }
+            else
+            {
+                item.menugridtoggle = !item.menugridtoggle;
+                $scope.tableRow.menugridtoggle = false;
+            }
+
+            $scope.tableRow = {};
+            $scope.tableRow = item; 
+        }
+        $scope.dismissMenu = function()
+        {
+            $scope.tableRow.menutoggle = false;
+            $scope.tableRow.menugridtoggle = false;
+        }
+
+        $scope.menuOpt = [
+            { 
+                icon: 'fa fa-eye', 
+                MenuName: 'View',    
+                MenuIcon: '', 
+                MoreMenu: '',    
+                Selected: '',   
+                PlanOfAction: 'view',
+                Enable: $scope.viewOpt,
+                Visible: $scope.viewOpt,
+                MoreMenuDet: {},
+                class_menu : "mnsp-bg-hover-light",
+                id : "",
+                parentId :"",
+                tooltip : "View Record",
+                divider : true,
+            },
+            { 
+                icon: 'fa fa-info', 
+                MenuName: 'View Voucher',    
+                MenuIcon: '', 
+                MoreMenu: '',    
+                Selected: '',   
+                PlanOfAction: 'voucher',
+                Enable: $scope.viewOpt,
+                Visible: $scope.viewOpt,
+                MoreMenuDet: {},
+                class_menu : "mnsp-bg-hover-light",
+                id : "",
+                parentId :"",
+                tooltip : "View Voucher",
+                divider : true,
+            }
+        ]
+        $scope.openAvailableStocks = function(code,name,id)
+        {
+            $uibModal.open({
+                templateUrl: "docAvailableStock.html",
+                controller: "docAvailableStockCtrl",
+                windowClass: 'app-modal-window',
+                backdrop: 'static',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code,
+                            id: id,
+                            name : name
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.openVoucherEntries = function(code)
+        {       
+            $uibModal.open({
+                templateUrl: "voucherEntries.html",
+                controller: "voucherEntriesCtrl",
+                backdrop: 'static',
+                draggable: true,
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code
+                        };
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+    }]);
+</script>
+</body>
+</html>

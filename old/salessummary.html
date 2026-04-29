@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en" ng-app="app">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Sales Summary | Purtainet</title>
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="theme/slateblue.css" rel="stylesheet">
+    <link href="theme/modern-theme.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="js/angular.min.js"></script>
+    <script src="js/angular-animate.js"></script>
+    <link href="css/select.css" rel="stylesheet">
+    <link href="css/izitoast.css" rel="stylesheet">
+    <link href="css/selectize.default.css" rel="stylesheet">
+    <script src="js/select.js"></script>
+    <script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+    <script src="js/izitoast.js"></script>
+    <link href="css/angular-moment-picker.min.css" rel="stylesheet">
+    <script src="js/moment-with-locales.js"></script>
+    <script src="js/angular-moment-picker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+
+    <script>
+        var app = angular.module('app', ['ui.bootstrap', 'ui.select', 'moment-picker', 'ngAnimate']);
+        app.factory('server', function () { return { upload: function () { } }; });
+        app.filter('trusted', ['$sce', function ($sce) { return function (text) { return $sce.trustAsHtml(text); }; }]);
+        app.filter('underscoreless', function () { return function (text) { return text ? text.replace(/_/g, ' ') : text; }; });
+        app.filter('titlecase', function () { return function (text) { return text ? text.charAt(0).toUpperCase() + text.slice(1) : text; }; });
+    </script>
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif !important;
+            background-color: #f4f5f7;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 20px;
+            height: 450px; /* Fixed height to prevent infinite scrolling */
+            position: relative;
+        }
+
+        .chart-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1e293b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .chart-title i {
+            margin-right: 10px;
+            color: #5a4fcf;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: calc(100% - 60px) !important; /* Adjust for title and export buttons */
+        }
+
+        .mnsp-table-wrapper-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive filter bar */
+        .filter-row {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid mnsp_sub_main_container" style="padding-top: 12px;" ng-controller="salesSummaryCtrl">
+        
+        <!-- Premium Header Area -->
+        <div class="row mnsp-bg-primary mb-3">
+            <div class="col-12 mt-0 mnsp-tbl-view m-0 d-flex flex-column">
+                <div class="d-flex w-100 align-items-center mb-1 mt-0 pl-1">
+                    <b style="font-size: 1.25rem; font-weight: 600; color: #111827;">Sales Analysis Summary </b>
+                    <span class="badge ml-2" style="background-color: #e5e7eb; color: #4b5563; border-radius: 20px; font-weight: 500; font-size: 14px; padding: 4px 10px;">Mock View</span>
+                </div>
+
+                <!-- Action & Filter Row -->
+                <div class="d-flex w-100 justify-content-between align-items-center mb-0 pb-0 pt-0">
+                    <div class="d-flex align-items-center">
+                        <!-- Quick Date Filters -->
+                        <div class="input-group input-group-sm mr-2" moment-picker="startDate" format="YYYY-MM-DD" style="width: 160px;">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white border-right-0"><i class="fa fa-calendar"></i></span>
+                            </div>
+                            <input type="text" class="form-control border-left-0" style="font-size: 0.8rem; height: 35px;" ng-model="startDate" placeholder="From Date">
+                        </div>
+
+                        <div class="input-group input-group-sm mr-2" moment-picker="endDate" format="YYYY-MM-DD" style="width: 160px;">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white border-right-0"><i class="fa fa-calendar"></i></span>
+                            </div>
+                            <input type="text" class="form-control border-left-0" style="font-size: 0.8rem; height: 35px;" ng-model="endDate" placeholder="To Date">
+                        </div>
+
+                        <span uib-dropdown on-toggle="toggled(open)" class="p-0 pl-1">
+                            <button uib-dropdown-toggle class="btn btn-outline-light" style="padding: 8px 16px; font-size: 0.85rem;"><i class="fa fa-users mr-1"></i> Companies <i class="fa fa-angle-down ml-1"></i></button>
+                            <ul class="dropdown-menu p-3" style="width:280px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);" uib-dropdown-menu aria-labelledby="simple-dropdown" ng-click="$event.stopPropagation()">
+                                <li class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" ng-model="searchName" placeholder="Search Company...">
+                                </li>
+                                <li class="mb-1"><label class="mb-0 pointer"><input type="checkbox" ng-model="checkAll" ng-change="toggleAllInSearchCheckDropDownList(checkAll, employeesList)" /> <span class="ml-1">Select All</span></label></li>
+                                <hr class="my-2">
+                                <div style="max-height: 200px; overflow-y: auto;">
+                                    <li class="py-1" ng-repeat="item in employeesList | filter:searchName | orderBy : 'lead_name'">
+                                        <label class="mb-0 pointer w-100">
+                                            <input type="checkbox" ng-change="addtoData(item.selected, item.acc_code)" ng-model="item.selected" /> 
+                                            <span class="ml-1" style="font-size: 0.85rem;">{{item.lead_name}}</span>
+                                        </label>
+                                    </li>
+                                </div>
+                                <hr class="my-2">
+                                <li><button class="btn btn-sm btn-block mnsp-btn-primary" ng-click="getSelectedList()">Apply Filters</button></li>
+                            </ul>
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center pr-1">
+                        <div style="position: relative; width: 250px;">
+                            <i class="fa fa-search text-muted" style="position: absolute; left: 12px; top: 10px; z-index: 10;"></i>
+                            <input type="search" placeholder="Search Analysis..." class="form-control" style="padding-left: 32px; border-radius: 20px; box-shadow: none; height: 35px;" ng-model="selectedPlanning">
+                        </div>
+                        <button class="btn btn-outline-light ml-3" style="padding: 6px 14px;" ng-click="getSalesDetails()" data-toggle="title" tooltip="Refresh Data"><i class="fa fa-refresh"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="chart-title"><i class="fa fa-pie-chart"></i> Opportunities - Stage Wise</h5>
+                    <canvas id="myChart"></canvas>
+                    <div class="mt-3 text-right">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="download_image('myChart')"><i class="fa fa-image"></i> Image</button>
+                        <button class="btn btn-sm btn-outline-secondary ml-2" onclick="download_pdf('myChart')"><i class="fa fa-file-pdf-o"></i> PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="chart-title"><i class="fa fa-bar-chart"></i> Opportunities - Employee Wise</h5>
+                    <canvas id="empChart"></canvas>
+                    <div class="mt-3 text-right">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="download_image('empChart')"><i class="fa fa-image"></i> Image</button>
+                        <button class="btn btn-sm btn-outline-secondary ml-2" onclick="download_pdf('empChart')"><i class="fa fa-file-pdf-o"></i> PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BD List Table -->
+        <div class="row mb-5" ng-cloak ng-show="salesTableData">
+            <div class="col-12">
+                <div class="mnsp-table-wrapper-card">
+                    <div class="card-header border-bottom py-3 px-4" style="background: white;">
+                        <h5 class="mb-0 font-weight-bold" style="color: #1e293b;"><i class="fa fa-list-alt text-primary mr-2"></i> Business Development List</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th width="80" class="text-center">S.No</th>
+                                    <th width="150">Code</th>
+                                    <th>Billing Address</th>
+                                    <th>Delivery Address</th>
+                                    <th width="150" class="text-right">Expected Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="item in salesTableData | filter: selectedPlanning" class="pointer" ng-click="openBdSummaryEntries(item.code)">
+                                    <td class="text-center font-weight-bold text-muted">{{$index+1}}</td>
+                                    <td><span class="badge badge-primary py-1 px-2" style="border-radius: 4px;">{{item.code}}</span></td>
+                                    <td>{{item.led_project_det}}</td>
+                                    <td>{{item.del_project_det}}</td>
+                                    <td class="text-right font-weight-bold text-success">{{item.expected_cost | currency:'₹ '}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Mock Data -->
+    <script src="MockData/js/salessummary.js"></script>
+
+    <script>
+        app.controller("salesSummaryCtrl", ['$scope', '$rootScope', 'server', '$uibModal', function ($scope, $rootScope, server, $uibModal) {
+            
+            $scope.chartId = "myChart";
+            $scope.emparray = [];
+            $scope.ledCodes = [];
+            $scope.employeesList = [];
+            $scope.startDate = moment().startOf('year').format('YYYY-MM-DD');
+            $scope.endDate = moment().format('YYYY-MM-DD');
+
+            // === Mock Auth & Access ===
+            if (typeof Details !== 'undefined' && Details) { $rootScope.is_access = Details.is_access; }
+
+            // === Initialization ===
+            $scope.init = function() {
+                $scope.getEmployees();
+            };
+
+            $scope.getEmployees = function () {
+                $rootScope.ShowLoader = true;
+                // Mocking employee list for company dropdown
+                setTimeout(function() {
+                    $scope.$apply(function() {
+                        $rootScope.ShowLoader = false;
+                        $scope.employeesList = [
+                            { lead_name: "Khaam Pvt Ltd", acc_code: "CO001" },
+                            { lead_name: "Purtainet Solutions", acc_code: "CO002" },
+                            { lead_name: "MN Service Providers", acc_code: "CO003" },
+                            { lead_name: "Tech Corp", acc_code: "CO004" }
+                        ];
+                        
+                        angular.forEach($scope.employeesList, function (value) {
+                            $scope.emparray.push(value.acc_code);
+                        });
+
+                        $scope.getSalesDetails();
+                        $scope.getEmpSalesData();
+                    });
+                }, 300);
+            };
+
+            // === Core Data Fetching (Mocked) ===
+            $scope.getSalesDetails = function () {
+                $rootScope.ShowLoader = true;
+                setTimeout(function() {
+                    $scope.$apply(function() {
+                        $rootScope.ShowLoader = false;
+                        var response = { data: mockSalesSummaryData };
+                        
+                        if (response.data.success) {
+                            $scope.salesAnalysisList = response.data.content.Data.list;
+                            $scope.processGraphData($scope.salesAnalysisList);
+                        }
+                    });
+                }, 500);
+            };
+
+            $scope.getEmpSalesData = function () {
+                $rootScope.ShowLoader = true;
+                setTimeout(function() {
+                    $scope.$apply(function() {
+                        $rootScope.ShowLoader = false;
+                        var response = { data: mockSalesSummaryData };
+                        
+                        if (response.data.success) {
+                            $scope.empSalesSumData = response.data.content.Data.list;
+                            $scope.renderEmpWiseChart($scope.empSalesSumData);
+                        }
+                    });
+                }, 500);
+            };
+
+            // === Chart Processing Logic ===
+            $scope.processGraphData = function(list) {
+                if (!list || list.length === 0) return;
+                
+                var lead_names = [];
+                var dataSets = [];
+                var stages = Object.keys(list[0]).filter(k => k !== 'lead_by_name');
+                
+                angular.forEach(list, function(item) { lead_names.push(item.lead_by_name); });
+
+                angular.forEach(stages, function(stage, idx) {
+                    var stageData = [];
+                    angular.forEach(list, function(item) { stageData.push(item[stage]); });
+                    
+                    dataSets.push({
+                        label: $scope.formatLabel(stage),
+                        data: stageData,
+                        backgroundColor: $scope.getChartColor(idx),
+                        borderWidth: 0
+                    });
+                });
+
+                $scope.renderMainChart(lead_names, dataSets);
+            };
+
+            $scope.renderEmpWiseChart = function(list) {
+                if (!list || list.length === 0) return;
+                
+                var empNames = [];
+                var dataSets = [];
+                var stages = Object.keys(list[0]).filter(k => k !== 'lead_by_name');
+                
+                angular.forEach(list, function(item) { empNames.push(item.lead_by_name); });
+
+                angular.forEach(stages, function(stage, idx) {
+                    var stageData = [];
+                    angular.forEach(list, function(item) { stageData.push(item[stage]); });
+                    
+                    dataSets.push({
+                        label: $scope.formatLabel(stage),
+                        data: stageData,
+                        backgroundColor: $scope.getChartColor(idx),
+                        borderWidth: 0
+                    });
+                });
+
+                $scope.renderStackChart(empNames, dataSets);
+            };
+
+            // === Chart.js Instances ===
+            var myChart, empChart;
+            
+            $scope.renderMainChart = function(labels, datasets) {
+                if(myChart) myChart.destroy();
+                var ctx = document.getElementById('myChart').getContext('2d');
+                myChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: labels, datasets: datasets },
+                    options: $scope.getChartOptions(false)
+                });
+            };
+
+            $scope.renderStackChart = function(labels, datasets) {
+                if(empChart) empChart.destroy();
+                var ctx = document.getElementById('empChart').getContext('2d');
+                empChart = new Chart(ctx, {
+                    type: 'horizontalBar',
+                    data: { labels: labels, datasets: datasets },
+                    options: $scope.getChartOptions(true)
+                });
+            };
+
+            // === Utilities ===
+            $scope.formatLabel = function(str) {
+                return str.replace(/_/g, ' ').toUpperCase();
+            };
+
+            $scope.getChartColor = function(idx) {
+                var colors = ['#5a4fcf', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+                return colors[idx % colors.length];
+            };
+
+            $scope.getChartOptions = function(isStacked) {
+                return {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        xAxes: [{ stacked: isStacked, gridLines: { display: false } }],
+                        yAxes: [{ stacked: isStacked, ticks: { beginAtZero: true } }]
+                    },
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, fontStyle: '600' } }
+                };
+            };
+
+            $scope.toggleAllInSearchCheckDropDownList = function (type, list) {
+                angular.forEach(list, function (item) { item.selected = type; });
+            };
+
+            // Start
+            $scope.init();
+        }]);
+    </script>
+</body>
+
+</html>

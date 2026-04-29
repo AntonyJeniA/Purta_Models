@@ -1,0 +1,564 @@
+:root {
+    --primary-bg-v2r1: #604fc9;
+    --primary-fg-v2r1: white;
+
+    --semi-primary-bg-v2r1: #eeebf9;
+    --semi-primary-fg-v2r1: #7163cf;
+
+
+    --primary: #604fc9;
+    --secondary: #8376d5;
+    --tertiary: #958adb;
+    --light: #cac4ed;
+    --inverse: #eeebf9;
+    --semi-primary: #7163cf;
+    --default: white;
+}
+
+.theme-color {
+    background-color: var(--primary);
+    color: white;
+}
+
+.second-theme-color {
+    background-color: var(--secondary);
+    color: white;
+}
+
+.suggestion-div {
+    background-color: var(--inverse);
+    color: black !important;
+}
+
+.mnsp-header-search,
+.mnsp-header-search:focus {
+    background-color: var(--secondary) !important;
+    border: none !important;
+    color: white !important;
+}
+
+option {
+    background-color: var(--inverse);
+    color: black !important;
+}
+
+option:hover {
+    background-color: var(--light);
+    color: black !important;
+}
+
+.mnsp-sidebar-link:focus {
+    background-color: var(--light);
+    color: var(--default);
+}
+
+.document-div {
+    border-top: 10px solid var(--primary) !important;
+}
+
+tbody {
+    background-color: white;
+}
+
+.page-link {
+    color: var(--primary);
+}
+
+.page-item.active .page-link {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.dropdown-menu {
+    border-left: 5px solid var(--primary);
+    -webkit-box-shadow: 3px 3px 9px -4px rgba(0, 0, 0, 0.75);
+    -moz-box-shadow: 3px 3px 9px -4px rgba(0, 0, 0, 0.75);
+    box-shadow: 3px 3px 9px -4px rgba(0, 0, 0, 0.75);
+}
+
+.dropdown-item:hover {
+    background-color: var(--primary);
+    color: white;
+}
+
+.profile-pic-image {
+    border-radius: 50%;
+    height: 70px;
+    width: 70px;
+    text-align: center;
+    padding: 3px;
+    border: 1px solid lightgray;
+}
+
+.active-page {
+    color: white;
+    background-color: maroon;
+}
+
+.auth-model-body {
+    height: 600px;
+    overflow-x: scroll;
+}
+
+.auth-table-row:hover {
+    background-color: transparent !important;
+}
+
+.auth-table-options:hover {
+    background-color: lightgray;
+}
+
+.user-grid-div {
+    background-color: white;
+    border-right: 5px solid var(--primary);
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    -webkit-box-shadow: 3px 3px 9px -4px rgba(0, 0, 0, 0.75);
+    -moz-box-shadow: 3px 3px 9px -4px rgba(0, 0, 0, 0.75);
+    box-shadow: 3px 3px 9px -4px rgba(0, 0, 0, 0.75);
+}
+
+.user-grid-div:hover {
+    background-color: lightgray;
+}
+
+.menu-dropdown {
+    left: 5%;
+    width: 200px;
+}
+
+
+.mnsp-bg-primary {
+    background-color: var(--primary);
+    color: white;
+}
+
+.mnsp-bg-secondary {
+    background-color: var(--secondary);
+    color: white;
+}
+
+.mnsp-bg-tertiary {
+    background-color: var(--tertiary);
+    color: white;
+}
+
+.mnsp-bg-light {
+    background-color: var(--light);
+    color: black;
+}
+
+.mnsp-bg-inverse {
+    background-color: var(--inverse);
+    color: white;
+}
+
+.mnsp-bg-semi-primary {
+    background-color: var(--semi-primary);
+    color: white;
+}
+
+/*Text colors*/
+.mnsp-text-primary {
+    color: var(--primary);
+}
+
+.mnsp-text-secondary {
+    color: var(--secondary);
+}
+
+.mnsp-text-tertiary {
+    color: var(--tertiary);
+}
+
+.mnsp-text-inverse {
+    color: var(--light);
+}
+
+.mnsp-text-semi-primary {
+    color: var(--semi-primary);
+}
+
+.mnsp-text-light {
+    color: var(--light);
+}
+
+/*Buttons*/
+.mnsp-btn-primary {
+    background-color: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+}
+
+.mnsp-btn-outline-primary {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    background-color: white;
+}
+
+.mnsp-btn-outline-primary:hover,
+.mnsp-btn-outline-primary:focus {
+    border: 1px solid var(--primary);
+    color: white;
+    background-color: var(--primary);
+}
+
+.mnsp-btn-secondary {
+    background-color: var(--secondary);
+    color: white;
+    border: 1px solid var(--secondary);
+}
+
+.mnsp-btn-outline-secondary {
+    border: 1px solid var(--secondary);
+    color: #000000;
+    background-color: white;
+}
+
+.mnsp-btn-outline-secondary:hover,
+.mnsp-btn-outline-secondary:focus {
+    border: 1px solid var(--secondary);
+    color: white;
+    background-color: var(--secondary);
+}
+
+.mnsp-btn-tertiary {
+    background-color: var(--tertiary);
+    color: white;
+    border: 1px solid var(--tertiary);
+}
+
+.mnsp-btn-outline-tertiary {
+    border: 1px solid #DB5D46;
+    color: var(--tertiary);
+    background-color: white;
+}
+
+.mnsp-btn-outline-tertiary:hover,
+.mnsp-btn-outline-tertiary:focus {
+    border: 1px solid var(--tertiary);
+    color: white;
+    background-color: var(--tertiary);
+}
+
+.mnsp-btn-light {
+    background-color: var(--light);
+    color: var(--primary);
+    border: 1px solid var(--light);
+}
+
+.mnsp-btn-outline-light {
+    border: 1px solid var(--light);
+    color: #FFAE90;
+    background-color: white;
+}
+
+.mnsp-btn-outline-light:hover,
+.mnsp-btn-outline-light:focus {
+    border: 1px solid var(--light);
+    color: var(--primary);
+    background-color: var(--light);
+}
+
+.mnsp-btn-inverse {
+    background-color: var(--inverse);
+    color: var(--primary);
+    border: 1px solid var(--inverse);
+}
+
+.mnsp-btn-outline-inverse {
+    border: 1px solid var(--inverse);
+    color: #800000;
+    background-color: white;
+}
+
+.mnsp-btn-outline-inverse:hover,
+.mnsp-btn-outline-inverse:focus {
+    border: 1px solid var(--inverse);
+    color: var(--primary);
+    background-color: var(--inverse);
+}
+
+.mnsp-btn-semi-primary {
+    background-color: var(--semi-primary);
+    color: white;
+    border: 1px solid var(--semi-primary);
+}
+
+.mnsp-btn-outline-semi-primary {
+    border: 1px solid var(--semi-primary);
+    color: var(--semi-primary);
+    background-color: white;
+}
+
+.mnsp-btn-outline-semi-primary:hover,
+.mnsp-btn-outline-semi-primary:focus {
+    border: 1px solid var(--semi-primary);
+    color: white;
+    background-color: var(--semi-primary);
+}
+
+/*borders*/
+.mnsp-border-primary {
+    border: 1px solid var(--primary);
+}
+
+.mnsp-border-secondary {
+    border: 1px solid var(--secondary);
+}
+
+.mnsp-border-tertiary {
+    border: 1px solid var(--tertiary);
+}
+
+.mnsp-border-inverse {
+    border: 1px solid var(--inverse);
+}
+
+.mnsp-border-semi-primary {
+    border: 1px solid var(--semi-primary);
+}
+
+.mnsp-border-light {
+    border: 1px solid var(--light);
+}
+
+/*hover text effects*/
+.mnsp-text-hover-primary:hover {
+    color: var(--primary);
+}
+
+.mnsp-text-hover-secondary:hover {
+    color: var(--secondary);
+}
+
+.mnsp-text-hover-tertiary:hover {
+    color: var(--tertiary);
+}
+
+.mnsp-text-hover-inverse:hover {
+    color: var(--inverse);
+}
+
+.mnsp-text-hover-semi-primary:hover {
+    color: var(--semi-primary);
+}
+
+.mnsp-text-hover-light:hover {
+    color: #FFAE90;
+}
+
+/*hover background effects*/
+.mnsp-bg-hover-primary:hover {
+    background-color: var(--primary);
+    color: white;
+}
+
+.mnsp-bg-hover-secondary:hover {
+    background-color: var(--secondary);
+    color: white;
+}
+
+.mnsp-bg-hover-tertiary:hover {
+    background-color: var(--tertiary);
+    color: white;
+}
+
+.mnsp-bg-hover-inverse:hover {
+    background-color: var(--inverse);
+    color: var(--primary);
+}
+
+.mnsp-bg-hover-semi-primary:hover {
+    background-color: var(--semi-primary);
+    color: white;
+}
+
+.mnsp-bg-hover-light:hover {
+    background-color: var(--light);
+    color: black;
+}
+
+.mnsp-text-secondary:hover,
+.mnsp-text-secondary:focus {
+    color: var(--primary);
+    text-decoration: none;
+    /*background-color: white;*/
+}
+
+.mnsp-bg-secondary:hover {
+    color: white;
+    text-decoration: none;
+}
+
+
+
+
+
+
+
+/* Alex Added manualy */
+
+.div-margin {
+    margin-top: 3%;
+}
+
+.error-messages {
+    height: 25px;
+}
+
+.alert-danger {
+    color: red;
+    background-color: transparent;
+    border: none;
+    font-size: 13px;
+    padding: 2px 0;
+}
+
+
+/* Floating Label Styles */
+.floating-label-group {
+    position: relative;
+}
+
+.floating-label-group .form-control {
+    padding-top: 1.2rem;
+    padding-bottom: 0.5rem;
+    height: auto;
+}
+
+.floating-label-group>label {
+    position: absolute;
+    top: 0;
+    pointer-events: none;
+    line-height: 1.5;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    z-index: 3;
+    /* Changes to match test.html */
+    transition: none;
+    transform: scale(0.85) translateY(-0.8rem) translateX(-0.15rem);
+    background-color: white;
+    color: #495057;
+    padding: 0 5px;
+    font-weight: bold;
+    left: 45px;
+    /* Position label next to the 40px icon with a 5px gap */
+}
+
+.floating-label-group .fa-arrow-circle-up,
+.floating-label-group .fa-arrow-circle-down {
+    font-size: 1em;
+    /* Adjusts icon size to match other icons like fa-info */
+}
+
+.floating-label-group .input-group-text {
+    /* Ensure both prepend/append sections have the same width */
+    width: 40px;
+    /* Center the icon inside */
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- Validation & Help Icon Styles from test.html --- */
+@keyframes help-fade-in-left {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(-50%) translateX(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(-50%) translateX(0);
+    }
+}
+
+@keyframes help-pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.help-icon-wrapper {
+    position: absolute;
+    top: 50%;
+    right: 50px;
+    /* Adjusted for the dropdown icon */
+    transform: translateY(-50%);
+    z-index: 5;
+}
+
+.help-icon-wrapper:hover {
+    z-index: 6;
+}
+
+.help-icon-wrapper>.fa-question-circle {
+    color: #b3b1b1;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+textarea.form-control~.help-icon-wrapper {
+    top: 1rem;
+    transform: none;
+    right: 15px;
+    /* Textareas don't have a dropdown icon */
+}
+
+.help-modal {
+    display: none;
+    position: absolute;
+    width: 220px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    padding: 12px;
+    text-align: center;
+    top: 50%;
+    left: auto;
+    right: 100%;
+    transform: translateY(-50%);
+    margin-right: 10px;
+    animation: help-fade-in-left 0.2s ease-out;
+}
+
+.help-icon-wrapper>i:hover~.help-modal,
+.help-icon-wrapper .help-modal:hover {
+    display: block;
+    z-index: 1000;
+}
+
+.help-modal-icon {
+    font-size: 2em;
+    color: #f0ad4e;
+    margin-bottom: 10px;
+    display: inline-block;
+    animation: help-pulse 2s infinite ease-in-out;
+}
+
+.validation-icon-valid {
+    color: #28a745;
+    /* Bootstrap success green */
+    font-size: 18px;
+    cursor: default;
+}
+
+.validation-icon-invalid {
+    color: #dc3545;
+    /* Bootstrap danger red */
+    font-size: 18px;
+    cursor: default;
+}
+
+
+/* Alex Added manualy */

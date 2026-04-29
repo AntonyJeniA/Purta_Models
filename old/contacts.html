@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="en" ng-app="app">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Contacts</title>
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/font-awesome.min.css" rel="stylesheet">
+    <link href="css/iziToast.css" rel="stylesheet">
+    <link href="css/select.css" rel="stylesheet">
+    <link href="css/selectize.default.css" rel="stylesheet">
+    <link href="theme/slateblue.css" rel="stylesheet">
+    <script src="js/angular.min.js"></script>
+    <script src="js/ui-bootstrap-tpls-3.0.4.min.js"></script>
+    <script src="js/iziToast.js"></script>
+    <script src="js/select.js"></script>
+    <link href="css/angular-moment-picker.min.css" rel="stylesheet">
+    <script src="js/moment-with-locales.js"></script>
+    <script src="js/angular-moment-picker.min.js"></script>
+    <link href="theme/modern-theme.css" rel="stylesheet">
+    
+    <!-- Premium Typography & Icons -->
+    <link rel="stylesheet" href="userguide/css/outfit.css">
+    <link rel="stylesheet" href="userguide/css/font_awesome.css">
+    <link rel="stylesheet" href="userguide/css/material_icons.css">
+
+    <!-- UGT Core Styles -->
+    <link rel="stylesheet" href="userguide/css/ugt.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-drag-and-drop-lists/2.1.0/angular-drag-and-drop-lists.min.js"></script>
+
+    <style>
+        .mnsp-scroll-div {
+            overflow-y: auto;
+        }
+    </style>
+    <script>
+        var app = angular.module('app', ['ui.bootstrap', 'ui.select', 'moment-picker', 'dndLists']);
+        app.filter('underscoreless', function () { return function (text) { return text ? text.replace(/_/g, ' ') : text; }; });
+        app.filter('titlecase', function () { return function (text) { return text ? text.charAt(0).toUpperCase() + text.slice(1) : text; }; });
+        app.factory('server', function () {
+            return {
+                upload: function (url, data, success, error) {
+                    // This is a dummy factory. Mock data load happens in the controller.
+                }
+            };
+        });
+    </script>
+    <script src="MockData/js/contacts.js"></script>
+</head>
+<body>
+    <!-- User Guided Tour Configuration -->
+    <script>window.UGT_PROJECT_CODE = 'Table_Tour_01';</script>
+
+    <div ng-controller="ContactsCtrl" class="container-fluid mnsp_sub_main_container" style="background-color: #f4f5f7 !important; padding-top: 12px !important; padding-bottom: 0 !important;" ng-click="dismissMenu()">
+        
+        <div class="row mnsp-bg-primary">
+            <div class="col-sm-12 col-md-12 mt-0 mnsp-tbl-view m-0 d-flex flex-column">
+                <!-- Title Row -->
+                <div class="d-flex w-100 align-items-center mb-1 mt-0 pl-1">
+                    <button class="btn btn-outline-light mr-3 d-none" style="border:none; box-shadow:none; padding:4px;" ng-click="toggleSide()" onclick="collapseDocSidebar()">
+                        <i class="fa fa-angle-left" ng-hide="canToggle"></i>
+                        <i class="fa fa-angle-right" ng-cloak ng-show="canToggle"></i>
+                    </button>
+                    <b style="font-size: 1.25rem; font-weight: 600; color: #111827;">Contacts </b>
+                    <span class="badge ml-2" style="background-color: #e5e7eb; color: #4b5563; border-radius: 20px; font-weight: 500; font-size: 14px; padding: 4px 10px;" ng-cloak ng-show="TotalItems"> {{TotalItems}} </span>
+                </div>
+
+                <!-- Action Row -->
+                <div class="d-flex w-100 justify-content-between align-items-center mb-0 pb-0 pt-0">
+                    <div class="d-flex align-items-center">
+                        <button id="ugt-new-btn" class="btn btn-glass" ng-click="openContacts()" ng-if="is_access == 'Add' || is_access == 'Edit' || is_access == 'Delete'" data-toggle="title" tooltip="Create New"><i class="fa fa-plus mr-1"></i> Create New <i class="fa fa-angle-down ml-1"></i></button>
+						<button class="btn btn-outline-light ml-2" ng-if="is_access == 'Edit' || is_access == 'Delete'" ng-click="openBenificiaryMdl()"><i class="fa fa-tree mr-1"></i> Benificiary</button>
+                        <span uib-dropdown on-toggle="toggled(open)" class="p-0 pl-2" ng-click="$event.stopPropagation()" ng-cloak>
+                            <button id="ugt-filters-btn" uib-dropdown-toggle class="btn btn-outline-light" data-toggle="title" tooltip="Filters" style="padding: 8px 16px;"><i class="fa fa-bars mr-1"></i> Filters <i class="fa fa-angle-down ml-1"></i></button>
+                            <ul class="dropdown-menu p-3 filterDiv" uib-dropdown-menu aria-labelledby="simple-dropdown" ng-model="defaultCheckbox.items">
+                                <li><input type="search" placeholder="Search here.." class="form-control" ng-model="selectedFilter"></li>
+                                <li><input type="checkbox" ng-model="selectAll" ng-change="changeSelectAll(selectAll)" /> Select All</li>
+                                <div class="ulliscroll">
+                                    <li ng-repeat="filterRepeat in filterRepeats | filter: selectedFilter" value="{{filterRepeat.name}}">
+                                        <input type="checkbox" class="mr-1" ng-model="defaultCheckbox[filterRepeat.name]" ng-change="changeFilter(filterRepeat.name,defaultCheckbox[filterRepeat.name])">{{filterRepeat.name | underscoreless | titlecase}}
+                                    </li>
+                                </div>
+                            </ul>
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center pr-1">
+                        <!-- Search bar properly overlaid icon avoiding input-group broken borders -->
+                        <span id="ugt-status-filter" style="display:none;"></span>
+                        <div style="position: relative; width: 250px;">
+                            <i class="fa fa-search text-muted" style="position: absolute; left: 12px; top: 10px; z-index: 10;"></i>
+                            <input id="ugt-global-search" type="search" placeholder="Search here.." class="form-control" style="padding-left: 32px; box-shadow: none;" ng-keypress="GotoMyFunction($event,'globalSearch')" ng-model="selectedKey">
+                        </div>
+
+                        <!-- Toggles & Action -->
+                        <span id="ugt-display-options">
+                            <button class="btn btn-outline-light ml-3" style="padding: 6px 14px;" ng-click="setView('brief')" data-toggle="title" tooltip="Brief View" ng-class="{'active': currentView === 'brief'}"><i class="fa fa-list"></i></button>
+                            <button class="btn btn-outline-light ml-2" style="padding: 6px 14px;" ng-click="toggleMainView()" data-toggle="title" tooltip="{{ (currentView !== 'grid') ? 'Switch to Grid View' : 'Switch to List View' }}" ng-class="{'active': currentView === 'list' || currentView === 'grid'}"><i class="fa" ng-class="{'fa-th': currentView !== 'grid', 'fa-list': currentView === 'grid'}"></i></button>
+                        </span>
+                        <button id="ugt-refresh-btn" class="btn btn-outline-light ml-2" style="padding: 6px 14px;" ng-click="refreshList()" data-toggle="title" tooltip="Refresh"><i class="fa fa-refresh"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 mt-1 mnsp-responsive-view">
+                <div class="row">
+                    <div class="col-6">
+                        <b class="float-left mt-2" tooltip-placement="right" uib-tooltip="Sample Basic Table">Contacts </b>
+                        <span class="float-left mt-2" ng-cloak ng-show="TotalItems">( {{TotalItems}} )</span>
+                        <div class="col-2 float-left">
+                            <input class="form-control page-count mnsp-bg-light mb-1" ng-model="recordsShowing" ng-change="changeRecord(recordsShowing)" ng-model-options="{ debounce: 500 }" type="number">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="btn btn-outline-light p-1 float-right" data-toggle="title" tooltip="Click Arror to See More Menu">
+                            <i class="fa fa-angle-double-down pull-right mr-1 pt-1" ng-cloak ng-show="isCollapsedTable" ng-click="collapseFun()"></i>
+                            <i class="fa fa-angle-double-up pull-right mr-1 pt-1" ng-hide="isCollapsedTable" ng-click="collapseFun()"></i>
+                        </button>
+                        <button class="btn btn-outline-light btn-sm ml-1 mr-1 float-right font-sizes" ng-click="refreshList()" data-toggle="title" tooltip="Add"><i class="fa fa-refresh pt-1 pb-1"></i></button>
+                        <span uib-dropdown on-toggle="toggled(open)" class="p-0 float-right pl-1" ng-click="$event.stopPropagation()" ng-cloak>
+                            <button uib-dropdown-toggle class="btn btn-outline-light btn-sm ml-1"><i class="fa fa-ellipsis-v pt-1 pb-1"></i></button>
+                            <ul class="dropdown-menu p-3 filterDiv" style="right:0;" uib-dropdown-menu aria-labelledby="simple-dropdown" ng-model="defaultCheckbox.items">
+                                <li class="pt-1 pointer" ng-click="openContacts()">New</li>
+                                <li class="mnsp_context__divider"></li>
+                                <li><input type="search" placeholder="Search here.." class="form-control" ng-model="selectedFilter"></li>
+                                <li><input type="checkbox" ng-model="selectAll" ng-change="changeSelectAll(selectAll)" /> Select All</li>
+                                <div class="ulliscroll">
+                                    <li ng-repeat="filterRepeat in filterRepeats | filter: selectedFilter" value="{{filterRepeat.name}}">
+                                        <input type="checkbox" class="mr-1" ng-model="defaultCheckbox[filterRepeat.name]" ng-change="changeFilter(filterRepeat.name,defaultCheckbox[filterRepeat.name])">{{filterRepeat.name | underscoreless | titlecase}}
+                                    </li>
+                                </div>
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-2 mb-0 w-100 mx-0">
+            <!-- LIST VIEW -->
+            <div class="col-sm-12 col-md-12 p-0 mnsp-table-wrapper-card" ng-cloak ng-show="currentView === 'list'">
+                <div class="card-header border-bottom d-flex justify-content-between align-items-center py-2 px-4" style="border-radius: 8px 8px 0 0; background-color: #ffffff !important; border-bottom: 1px solid #e5e7eb !important; border-top: none; border-left: none; border-right: none;" ng-cloak ng-show="TotalItems > 0">
+                    <div class="d-flex align-items-center text-muted" style="font-size: 0.85rem; font-weight: 500;">
+                        <span class="mr-2">Records:</span>
+                        <input class="form-control text-center text-muted mr-3" style="width: 55px; height: 30px; font-weight: 600; padding: 0 4px; border-radius: 6px; border: 1px solid #d1d5db; background-color: #f8f9fa;" ng-model="recordsToShow" ng-change="changeRecord(recordsToShow)" ng-model-options="{ debounce: 500 }" type="number">
+                        <span>Showing {{ ((bigCurrentPage - 1) * recordsToShow) + 1 }} to {{ bigCurrentPage * recordsToShow > TotalItems ? TotalItems : bigCurrentPage * recordsToShow }} of {{ TotalItems }}</span>
+                    </div>
+                    <div class="custom-pagination-wrapper" style="box-shadow: none; border: 1px solid #e5e7eb !important;">
+                        <ul uib-pagination total-items="TotalItems" items-per-page="recordsToShow" ng-model="bigCurrentPage" max-size="maxSize" class="pagination-sm" ng-change="pageChanged(bigCurrentPage)" boundary-link-numbers="true" previous-text="‹" next-text="›" rotate="false"></ul>
+                    </div>
+                </div>
+                
+                <div id="table_divHt" class="text-nowrap w-100" style="overflow-y: auto;">
+                    <div class="row mt-3" ng-cloak ng-show="showMessage">
+                        <div class="col-md-4"></div>
+                        <div class="col-md-4 mnsp-bg-light pt-2 pb-2">
+                            <h5 class="text-center">No records found</h5>
+                            <h6 class="text-center">Please create New records</h6>
+                        </div>
+                        <div class="col-md-4"></div>
+                    </div>
+                    
+                    <div class="row mt-2" width="100" ng-cloak ng-show="tableData && tableData.length">
+                        <div class="col-sm-12 col-md-12 text-nowrap">
+                            <table class="table table-striped" style="overflow-x:auto;">
+                                <thead class="tableFixHead">
+                                    <tr class="text-center">
+                                        <!-- DRAG & DROP: Header -->
+                                        <th style="width: 30px;">Drag</th>
+                                        <th ng-cloak ng-show="defaultCheckbox['edit']">View</th>
+                                        <th>Docs</th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['company_name']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'company_name'; sortReverse = !sortReverse">
+                                            Company Name
+                                            <span ng-cloak ng-show="sortType == 'company_name' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'company_name' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.company_name" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['contact_name']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'contact_name'; sortReverse = !sortReverse">
+                                            Contact Name
+                                            <span ng-cloak ng-show="sortType == 'contact_name' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'contact_name' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.contact_name" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['contact_no']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'contact_no'; sortReverse = !sortReverse">
+                                            Contact No
+                                            <span ng-cloak ng-show="sortType == 'contact_no' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'contact_no' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.contact_no" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['contact_mail']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'contact_email'; sortReverse = !sortReverse">
+                                            Contact Email
+                                            <span ng-cloak ng-show="sortType == 'contact_email' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'contact_email' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.contact_email" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['designation_name']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'designation_name'; sortReverse = !sortReverse">
+                                            Designation
+                                            <span ng-cloak ng-show="sortType == 'designation_name' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'designation_name' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.designation_name" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['created_by']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'created_by'; sortReverse = !sortReverse">
+                                            Created By
+                                            <span ng-cloak ng-show="sortType == 'created_by' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'created_by' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.created_by" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['updated_by']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'updated_by'; sortReverse = !sortReverse">
+                                            Updated By
+                                            <span ng-cloak ng-show="sortType == 'updated_by' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'updated_by' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.updated_by" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['created_at']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'created_at'; sortReverse = !sortReverse">
+                                            Created At
+                                            <span ng-cloak ng-show="sortType == 'created_at' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'created_at' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.created_at" autocomplete="off" align="center">
+                                        </th>
+                                        <th scope="col" ng-cloak ng-show="defaultCheckbox['updated_at']"><a href="#" class="pt-1 pb-1" style="color:#475569 !important;" ng-click="sortType = 'updated_at'; sortReverse = !sortReverse">
+                                            Updated At
+                                            <span ng-cloak ng-show="sortType == 'updated_at' && !sortReverse"><i class="pt-1 pb-1 fa fa-arrow-down" aria-hidden="true"></i></span>
+                                            <span ng-cloak ng-show="sortType == 'updated_at' && sortReverse"><i class="pt-1 pb-1 fa fa-arrow-up" aria-hidden="true"></i></span></a><br>
+                                            <input class="tableSearch p-1 form-control mt-1" type="text" placeholder="" name="search" ng-model="search.updated_at" autocomplete="off" align="center">
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <!-- DRAG & DROP: Body -->
+                                <tbody dnd-list="tableData">
+                                    <tr ng-repeat="item in resultValue = ( tableData  |  filter: search | orderBy:sortType:sortReverse )" ng-class="{'table-row-light': selectedtblRow == $index}" dnd-draggable="item" dnd-moved="tableData.splice($index, 1)" dnd-effect-allowed="move">
+                                        <td style="cursor: move;"><i id="ugt-drag-handle-{{$index}}" class="fa fa-bars ml-2" style="color:#d1d5db; font-size:1.2rem;"></i></td>
+                                        <td ng-click="$event.stopPropagation()" ng-cloak ng-show="defaultCheckbox['edit']">
+                                            <button id="ugt-action-menu-{{$index}}" class="btn mnsp-table-options-btn btn-sm" ng-click="toggleTableMenu(item, $index)" tooltip-placement="right" uib-tooltip="Record Operations"><i class="fa fa-plus"></i></button>
+                                            <ul class="mnsp-table-options no-points" ng-cloak ng-show="item.menutoggle">
+                                                <li ng-repeat="m in menuOpt" class="mnsp-table-options-list pointer {{m.class_menu}}" ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}" ng-click="callFunction(m.PlanOfAction,m,item)" ng-disabled="m.Enable == false" ng-if="m.Visible" tooltip-placement="top" uib-tooltip="{{m.tooltip}}"><i class="{{m.icon}}"></i>  {{m.MenuName}} <i class="{{m.MenuIcon}} pull-right"></i></li>
+                                                <li class="mnsp-table-options-list pointer mnsp-bg-hover-light" ng-repeat="att in item.attachments" ng-click="openContactCards(att)" tooltip-placement="top" uib-tooltip="{{att.name}}"><i class="fa fa-file"></i> {{att.name | limitTo:12}}</li>
+                                            </ul>
+                                        </td>
+                                        <td><span ng-cloak ng-show="item.attachments[0]"><i class="fa fa-paperclip"></i></span></td>
+                                        <td class="" ng-cloak ng-show="defaultCheckbox['company_name']">{{item.company_name}}</td>
+                                        <td class="" ng-cloak ng-show="defaultCheckbox['contact_name']">{{item.contact_name}}</td>
+                                        <td class="text-center" ng-cloak ng-show="defaultCheckbox['contact_no']">{{item.contact_no}}</td>
+                                        <td class="" ng-cloak ng-show="defaultCheckbox['contact_mail']">{{item.contact_email}}</td>
+                                        <td class="" ng-cloak ng-show="defaultCheckbox['designation_name']">{{item.designation_name}}</td>
+                                        <td class="text-center" ng-cloak ng-show="defaultCheckbox['created_by']">{{item.created_by}}</td>
+                                        <td class="text-center" ng-cloak ng-show="defaultCheckbox['updated_by']">{{item.updated_by}}</td>
+                                        <td class="text-center" ng-cloak ng-show="defaultCheckbox['created_at']">{{item.created_at}}</td>
+                                        <td class="text-center" ng-cloak ng-show="defaultCheckbox['updated_at']">{{item.updated_at}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BRIEF DEFAULT VIEW -->
+            <div class="col-sm-12 col-md-12 p-0 mnsp-table-wrapper-card" ng-cloak ng-show="currentView === 'brief'">
+                <div class="card-header border-bottom d-flex justify-content-between align-items-center py-2 px-4" style="background-color: #ffffff !important; border-bottom: 1px solid #e5e7eb !important;">
+                    <div style="position: relative; width: 300px;">
+                        <i class="fa fa-search text-muted" style="position: absolute; left: 12px; top: 10px; z-index: 10;"></i>
+                        <input type="search" placeholder="Search brief view.." class="form-control" style="padding-left: 32px; border-radius: 20px; box-shadow: none;" name="globalBriefSearch" ng-model="gridSearch">
+                    </div>
+                    <div class="custom-pagination-wrapper" style="box-shadow: none; border: 1px solid #e5e7eb !important;" ng-cloak ng-show="TotalItems > 0">
+                        <ul uib-pagination total-items="TotalItems" items-per-page="recordsToShow" ng-model="bigCurrentPage" max-size="6" class="pagination-sm" ng-change="pageChanged(bigCurrentPage)" boundary-link-numbers="true" previous-text="‹" next-text="›" rotate="false"></ul>
+                    </div>
+                </div>
+                <div class="w-100 mx-0 py-3 px-4" style="flex-grow: 1; overflow-y: auto; background-color: #f8f9fa;">
+                    <div class="row mnsp-border mt-1" style="background: #ffffff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);" ng-repeat="item in tableData | filter:gridSearch" ng-cloak ng-show="tableData">
+                        <div class="pt-1 pb-1 col-5 mnsp-bg-primary">
+                            <p class="mb-0"><b>SlNo </b></p>
+                        </div>
+                        <div class="pt-1 pb-1 col-7 mnsp-bg-primary">
+                            <div class="float-left">
+                                <p class="mb-0"> : {{$index+1}} <span class="pull-right" ng-cloak ng-show="item.attachments[0]"><i class="fa fa-paperclip"></i></span></p>
+                            </div>
+                            <div class="float-right" ng-click="$event.stopPropagation()">
+                                <button class="btn mnsp-table-options-btn py-0 px-2" ng-click="toggleGridMenu(item, $index)" tooltip-placement="left" uib-tooltip="Record Operations"><i class="fa fa-ellipsis-v"></i></button>
+                                <ul class="mnsp-grid-options no-points" ng-cloak ng-show="item.menugridtoggle" style="right: 5px; top: 30px; position: absolute; z-index: 1050; background: white; border-radius: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 1px solid #e5e7eb;">
+                                    <li ng-repeat="m in menuOpt" class="mnsp-table-options-list pointer {{m.class_menu}}" ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}" ng-click="callFunction(m.PlanOfAction,m,item)" ng-disabled="m.Enable == false" ng-if="m.Visible" tooltip-placement="left" uib-tooltip="{{m.tooltip}}" style="padding: 8px 16px; border-bottom: 1px solid #f3f4f6;">
+                                        <i class="{{m.icon}} text-secondary"></i> {{m.MenuName}}
+                                    </li>
+                                    <li class="mnsp-table-options-list pointer mnsp-bg-hover-light" ng-repeat="att in item.attachments" ng-click="openContactCards(att)" tooltip-placement="top" uib-tooltip="{{att.name}}"><i class="fa fa-file"></i> {{att.name | limitTo:12}}</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div ng-cloak ng-show="defaultCheckbox['code']" class="mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Code </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['code']" class="mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0 text-muted"> : {{item.code}}</p>
+                        </div>
+                        
+                        <div ng-cloak ng-show="defaultCheckbox['company_name']" class="mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Company Name </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['company_name']" class="mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0 text-muted"> : <strong class="text-dark">{{item.company_name}}</strong></p>
+                        </div>
+
+                        <div ng-cloak ng-show="defaultCheckbox['contact_name']" class="mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Contact Name </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['contact_name']" class="mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0 text-muted"> : {{item.contact_name}}</p>
+                        </div>
+
+                        <div ng-cloak ng-show="defaultCheckbox['contact_no']" class="mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Contact No </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['contact_no']" class="mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0 text-muted"> : {{item.contact_no}}</p>
+                        </div>
+
+                        <div ng-cloak ng-show="defaultCheckbox['contact_email']" class="mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Contact Email </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['contact_email']" class="mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0 text-muted"> : {{item.contact_email}}</p>
+                        </div>
+						
+						<div ng-cloak ng-show="defaultCheckbox['designation_name']" class="mnsp-border-top pt-1 pb-1 col-5">
+                            <p class="mb-0"><b>Designation </b></p>
+                        </div>
+                        <div ng-cloak ng-show="defaultCheckbox['designation_name']" class="mnsp-border-top pt-1 pb-1 col-7">
+                            <p class="mb-0 text-muted"> : {{item.designation_name}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GRID (CARD) VIEW -->
+            <div class="col-sm-12 col-md-12 p-0 mnsp-table-wrapper-card" ng-cloak ng-show="currentView === 'grid'">
+                <div class="card-header border-bottom d-flex justify-content-between align-items-center py-2 px-4" style="background-color: #ffffff !important; border-bottom: 1px solid #e5e7eb !important;">
+                    <div style="position: relative; width: 300px;">
+                        <i class="fa fa-search text-muted" style="position: absolute; left: 12px; top: 10px; z-index: 10;"></i>
+                        <input type="search" placeholder="Search grid view.." class="form-control" style="padding-left: 32px; border-radius: 20px; box-shadow: none;" name="globalGridSearch" ng-model="gridSearch">
+                    </div>
+                    <div class="custom-pagination-wrapper" style="box-shadow: none; border: 1px solid #e5e7eb !important;" ng-cloak ng-show="TotalItems > 0">
+                        <ul uib-pagination total-items="TotalItems" items-per-page="recordsToShow" ng-model="bigCurrentPage" max-size="6" class="pagination-sm" ng-change="pageChanged(bigCurrentPage)" boundary-link-numbers="true" previous-text="‹" next-text="›" rotate="false"></ul>
+                    </div>
+                </div>
+                <div class="row mx-0 p-4" style="flex-grow: 1; overflow-y: auto; background-color: #f4f5f7;">
+                    <!-- Grid Item -->
+                    <div class="col-xl-3 col-lg-4 col-md-6 mb-4 card-shake" ng-repeat="item in tableData | filter: gridSearch | orderBy:sortType:sortReverse">
+                        <div class="card h-100" style="border: none; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;">
+                            <div class="card-header p-3" style="background-color: #5a4fcf; color: white; border-radius: 8px 8px 0 0;">
+                                <strong class="card-title text-white" style="font-size: 0.95rem; font-weight: 500;" title="{{item.contact_name}}">{{item.contact_name | limitTo:35}}</strong>
+                                <div class="float-right" ng-click="$event.stopPropagation()">
+                                    <button class="btn btn-sm py-0 px-2" style="background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 4px;" ng-click="toggleGridMenu(item, $index)" tooltip-placement="left" uib-tooltip="Record Operations">
+                                        <i class="fa fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="mnsp-table-options no-points" ng-cloak ng-show="item.menugridtoggle" style="right: 5px; top: 30px; position: absolute; z-index: 1050; background: white; border-radius: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 1px solid #e5e7eb;">
+                                        <li ng-repeat="m in menuOpt" class="mnsp-table-options-list pointer {{m.class_menu}}" ng-class="{'divider': m.divider == true,'bg-disabled': m.Enable == false}" ng-click="callFunction(m.PlanOfAction,m,item)" ng-disabled="m.Enable == false" ng-if="m.Visible" tooltip-placement="left" uib-tooltip="{{m.tooltip}}" style="padding: 8px 16px; border-bottom: 1px solid #f3f4f6;">
+                                            <i class="{{m.icon}} text-secondary"></i> {{m.MenuName}}
+                                        </li>
+                                        <li class="mnsp-table-options-list pointer mnsp-bg-hover-light" ng-repeat="att in item.attachments" ng-click="openContactCards(att)" tooltip-placement="top" uib-tooltip="{{att.name}}" style="padding: 8px 16px;"><i class="fa fa-file"></i> {{att.name | limitTo:12}}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body p-3">
+                                <p class="card-text mb-2 text-center" style="font-size: 0.9rem;"><strong>Comp:</strong> {{item.company_name}}</p>
+                                <div style="background-color: #f8f9fa; border-radius: 6px; padding: 10px; margin-top: 10px;">
+                                    <p class="card-text mb-1" style="font-size: 0.85rem; color:#4b5563;"><strong>Desig:</strong> {{item.designation_name}}</p>
+                                    <p class="card-text mb-0" style="font-size: 0.85rem; color:#4b5563;"><strong>No:</strong> {{item.contact_no}}</p>
+                                </div>
+                            </div>
+                            <div class="card-footer p-2 text-muted text-center" style="font-size: 0.75rem; background-color: #ffffff; border-top: 1px solid #f3f4f6;">
+                                <span><i class="fa fa-clock-o mr-1"></i> Created: {{item.created_at}}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+      
+</div>
+</div> 
+
+<script>
+    var sidebar = document.getElementById("table_divHt");
+    sidebar.style.height = window.innerHeight - (45 + 100+ 120)+ "px";
+
+    window.onresize = function() {
+        var sidebar = document.getElementById("table_divHt");
+        sidebar.style.height = window.innerHeight - (45 + 100+ 120)+ "px";
+    }
+    app.controller("ContactsCtrl",['$scope','$http','server','$uibModal','$rootScope',function($scope,$http,server,$uibModal,$rootScope)
+    { 
+        var Details = (typeof Details !== "undefined") ? Details : { is_access: "Edit", add_auto_load: true };
+        $scope.isCollapsedTable = false;
+        $scope.defaultCheckbox = [];
+        $scope.MainMenu = "MiniView" ;
+        if(Details.is_access)
+        {
+            $rootScope.is_access = Details.is_access;
+
+            if($rootScope.is_access == "View")
+            {
+                $scope.viewOpt = true;
+                $scope.editOpt = false;
+                $scope.delOpt = false;
+                $scope.addOpt = false;
+            }
+            else if($rootScope.is_access == "Edit")
+            {
+                $scope.viewOpt = true;
+                $scope.editOpt = true;
+                $scope.delOpt = false;
+                $scope.addOpt = true;
+            }
+            else if($rootScope.is_access == "Delete")
+            {
+                $scope.viewOpt = true;
+                $scope.editOpt = true;
+                $scope.addOpt = true;
+                $scope.delOpt = true;
+            }
+            else if($rootScope.is_access == "Add")
+            {
+                $scope.addOpt = true;
+                $scope.viewOpt = true;
+                $scope.editOpt = false;
+                $scope.delOpt = false;
+            }
+        }
+        $scope.AddressDet = {};
+        $scope.search = {};
+        $scope.menuName = "Address Book";
+        $scope.listName = "address";
+        $scope.deletedRecored = "no";
+        $scope.filterRepeats = {};
+        $scope.defaultCheckbox = {};
+
+
+
+        $scope.collapseFun = function(){
+            if($scope.isCollapsedTable == true){
+                var sidebar = document.getElementById("table_divHt");
+                sidebar.style.height = window.innerHeight - (45 + 100+ 120)+ "px";
+
+                window.onresize = function() {
+                    var sidebar = document.getElementById("table_divHt");
+                    sidebar.style.height = window.innerHeight - (45 + 100+ 120)+ "px";
+                };
+            }
+            else{
+                var sidebar = document.getElementById("table_divHt");
+                sidebar.style.height = window.innerHeight - (45 + 79 + 30)+ "px";
+
+                window.onresize = function() {
+                    var sidebar = document.getElementById("table_divHt");
+                    sidebar.style.height = window.innerHeight - (45 + 79 + 30)+ "px";
+                };
+            }
+            this.isCollapsedTable = !this.isCollapsedTable;
+        }
+
+        $scope.GotoMyFunction = function (t,goto_callback)
+        {
+            if (event.which === 13) 
+            {
+                if(goto_callback === 'globalSearch')
+                {
+                    $scope.searchReq();
+                }
+            }
+        }
+
+        $scope.filterRepeats = [
+        {name : 'company_name', id : 'id_company_name', default : true, multiple : 'and'},
+        {name : 'contact_name', id : 'id_contact_name', default : true, multiple : 'and'},
+        {name : 'contact_no', id : 'id_contact_no', default : true, multiple : 'and'},
+        {name : 'contact_mail', id : 'id_contact_mail', default : true, multiple : 'and'},
+        {name : 'designation_name', id : 'id_designation_name', default : true, multiple : 'and'},
+        {name : 'created_by', id : 'id_created_by', default : false, multiple : 'and'},
+        {name : 'created_at', id : 'id_created_at', default : false, multiple : 'and'},
+        {name : 'updated_by', id : 'id_updated_by', default : false, multiple : 'and'},
+        {name : 'updated_at', id : 'id_updated_at', default : false, multiple : 'and'},
+        {name : 'edit', id : 'id_edit', default : true, multiple : 'and'}
+        ];
+
+        angular.forEach($scope.filterRepeats,function(value,key){
+            if(value.default)
+            {
+                $scope.defaultCheckbox[value.name] = true;
+            }
+        });
+
+        angular.forEach($scope.filterRepeats,function(value,key){
+            $scope.defaultCheckbox[key] = true;
+        });
+
+        $scope.selectedColumn = $scope.filterRepeats[0].name;
+
+        $scope.changeSelectAll = function(type)
+        {  
+            $scope.defaultCheckbox['company_name'] = type;
+            $scope.defaultCheckbox['contact_name'] = type;
+            $scope.defaultCheckbox['contact_no'] = type;
+            $scope.defaultCheckbox['contact_mail'] = type;
+            $scope.defaultCheckbox['designation_name'] = type;
+            $scope.defaultCheckbox['created_by'] = type;
+            $scope.defaultCheckbox['created_at'] = type;
+            $scope.defaultCheckbox['updated_by'] = type;
+            $scope.defaultCheckbox['updated_at'] = type;
+            $scope.defaultCheckbox['edit'] = type;
+        }
+
+
+
+        
+        $scope.currentView = 'list'; // Default view
+        $scope.gridSearch = ""; // For Grid and Brief view search
+
+        $scope.setView = function (viewName) {
+            $scope.currentView = viewName;
+        };
+
+        $scope.toggleMainView = function () {
+            if ($scope.currentView === 'list') {
+                $scope.setView('grid');
+            } else {
+                $scope.setView('list');
+            }
+        };
+
+        $scope.recordsToShow = 25;
+
+        $scope.itemsPerPage = 25;
+        $scope.maxSize = 5;
+        $scope.bigCurrentPage = 1;
+
+
+        $scope.loadDefaultList = function(data)
+        {
+            $rootScope.ShowLoader = true;
+            setTimeout(function () {
+                $scope.$apply(function () {
+                    var response = { data: mockContacts };
+                    if(response.data.success === true)
+                    {
+                        if(response.data.content.Result == true)
+                        {
+                            $rootScope.ShowLoader = false;
+                            $scope.tableData = response.data.content.Data.list;
+                            if($scope.tableData){
+                                if($scope.tableData.length >= 5){
+                                    $scope.showPagination = true;
+                                }
+                            }
+                            if($scope.tableData){
+                                $scope.TotalItems = response.data.content.rec_count;
+                            }
+                        }
+                        else
+                        {
+                            $rootScope.ShowLoader = false;
+                            $scope.tableData = undefined;
+                            if(response.data.content.Message)
+                            {
+                                $scope.showMessage = true;
+
+                                purta_prompt("No records found..! Do you want to Create..?",function(){
+                                    $scope.openMiniContacts();
+                                });
+                            }
+                        }
+                    }
+                    else
+                    {
+                        $rootScope.ShowLoader = false;
+                        notify(false,"Failed to load");
+                    }
+                });
+            }, 100);
+        }
+
+        $scope.listName == "address";
+
+        $scope.sr = 0;
+        $scope.er = $scope.recordsToShow;
+        $scope.par = {
+            starting_record : $scope.sr,
+            no_of_records : $scope.er
+        };
+
+        if(Details.add_auto_load)
+        {
+            $scope.loadDefaultList($scope.par);
+        }
+
+        $scope.searchReq = function(key){
+            $rootScope.ShowLoader = true;
+            $scope.searchData = {
+                key : key,
+            }
+            setTimeout(function () {
+                $scope.$apply(function () {
+                    var response = { data: mockContacts };
+                    if(response.data.success === true)
+                    {
+                        if(response.data.content.Result == true)
+                        {
+                            $rootScope.ShowLoader = false;
+                            $scope.tableData = response.data.content.Data.list;
+
+                            $scope.TotalItems = response.data.content.rec_count;
+
+                            $scope.tableColumns = Object.keys($scope.tableData[0]);
+
+                            if($scope.tableData){
+                                if($scope.tableData.length >= 5){
+                                    $scope.showPagination = true;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            $rootScope.ShowLoader = false;
+                            $scope.tableData = undefined;
+                            if(response.data.content.Message)
+                            {
+                                $scope.showMessage = true;
+
+                                purta_prompt("No records found..! Do you want to Create..?",function(){
+                                    $scope.openMiniContacts();
+                                });
+                            }
+                        }
+                    }
+                    else
+                    {
+                        $rootScope.ShowLoader = false;
+                        notify(false,"Failed to load");
+                    }
+                });
+            }, 100);
+        }
+
+        $scope.changeRecord = function(recs)
+        {
+            $scope.sr = 0;
+            $scope.er = recs;
+            $scope.itemsPerPage = recs;
+            $scope.par = {
+                starting_record : $scope.sr,
+                no_of_records : $scope.er
+            };
+
+            $scope.loadDefaultList($scope.par);
+        }        
+
+        $scope.refreshList = function(recs)
+        {
+            $scope.sr = 0;
+            $scope.er = $scope.recordsToShow;
+            $scope.par = {
+                starting_record : $scope.sr,
+                no_of_records : $scope.er
+            };
+            if(Details.add_auto_load)
+            {
+                $scope.loadDefaultList($scope.par);
+            }
+        }
+
+        $scope.pageChanged = function(page) {
+            if(page > 1)
+            {
+                $scope.sr = (page * $scope.er) - $scope.er;
+                $scope.er = $scope.recordsToShow;
+                $scope.par = {
+                    starting_record : $scope.sr,
+                    no_of_records : $scope.er
+                };
+
+                $scope.loadDefaultList($scope.par);
+            }
+            else if(page === 1)
+            {
+                $scope.sr = 0;
+                $scope.er = $scope.recordsToShow;
+                $scope.par = {
+                    starting_record : $scope.sr,
+                    no_of_records : $scope.er
+                };
+
+                $scope.loadDefaultList($scope.par);
+            }
+            else
+            {
+                $scope.sr = $scope.sr - $scope.er;
+                $scope.er = $scope.recordsToShow;
+                $scope.par = {
+                    starting_record : $scope.sr,
+                    no_of_records : $scope.er
+                };
+
+                $scope.loadDefaultList($scope.par);
+            }
+        };
+        $scope.deleteAddress = function(code)
+        {
+            purta_prompt("Do You Want to Delete ?",function(){
+                $rootScope.ShowLoader = true;
+                server.upload("ledgers_api/delete_Ledger_contact",{ code : code },function(response){
+                    if(response.data.success === true){
+                        if(response.data.content.Result == true){
+                            $rootScope.ShowLoader = false;
+                            notify(true,response.data.content.Message);
+                            $scope.loadDefaultList($scope.par);
+                        }
+                        else{
+                            $rootScope.ShowLoader = false;
+                            notify(false,response.data.content.Message);
+                            $scope.loadDefaultList($scope.par);
+                        }
+                    }
+                    else{
+                        $rootScope.ShowLoader = false;
+                        notify(false,"Failed to Delete");
+                    }
+                },function(data){
+                    $rootScope.ShowLoader = false;
+                    notify(false,"Failed to Delete");
+                });
+            });
+        }
+
+        $scope.openContactCards = function(att)
+        {
+            window.open(app_path+att.path+att.name,"_blank");
+        }
+
+        $scope.getAddressContacts = function(code)
+        {
+            $scope.updatedAddress = code;
+
+            $rootScope.ShowLoader = true;
+            $scope.compData = {
+                code : code
+            }
+            $scope.contactsList = "";
+            server.upload("ledgers_api/get_contact_byaddcode",$scope.compData,function(response){
+                if(response.data.success === true){
+                    if(response.data.content.Result == true){
+                        $rootScope.ShowLoader = false;
+                        $scope.contactsList = response.data.content.Data.list;
+                    }
+                    else{
+                        $rootScope.ShowLoader = false;
+                        notify(false,response.data.content.Message);
+                    }
+
+                }
+                else{
+                    $rootScope.ShowLoader = false;
+                    notify(false,"Failed to Delete");
+                }
+            },function(data){
+                $rootScope.ShowLoader = false;
+                notify(false,"Failed to Delete");
+            });
+        }
+
+        $scope.deleteAddContact = function(code)
+        {
+
+            purta_prompt("Do You Want to Delete ?",function(){
+                $rootScope.ShowLoader = true;
+                server.upload("ledgers_api/delete_Ledger_contact",{ code : code },function(response){
+                    if(response.data.success === true){
+                        if(response.data.content.Result == true){
+                            $rootScope.ShowLoader = false;
+                            notify(true,response.data.content.Message);
+                            $scope.getAddressContacts($scope.updatedAddress);
+                        }
+                        else{
+                            $rootScope.ShowLoader = false;
+                            notify(false,response.data.content.Message);
+                            $scope.getAddressContacts($scope.updatedAddress);
+                        }
+                    }
+                    else{
+                        $rootScope.ShowLoader = false;
+                        notify(false,"Failed to Delete");
+                    }
+                },function(data){
+                    $rootScope.ShowLoader = false;
+                    notify(false,"Failed to Delete");
+                });
+            });
+        }
+
+        $scope.openAddressEntries = function()
+        {
+            $uibModal.open({
+                templateUrl: "addressBook.html",
+                controller: "addressBookCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+
+                        };
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.openMiniContacts = function(code)
+        {
+            $uibModal.open({
+                templateUrl: "contactsBook.html",
+                controller: "contactsBookCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code
+                        };
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.searchshortAddress = function(key)
+        {
+            $rootScope.ShowLoader = true;
+            $scope.searchData = {
+                key : key,
+            }
+            server.upload("ledgers_api/get_glob_address_search",$scope.searchData,function(response){
+                if(response.data.success === true)
+                {
+                    if(response.data.content.Result == true)
+                    {
+                        $rootScope.ShowLoader = false;
+                        $scope.addressshortList = response.data.content.Data.list;
+                        if($scope.addressshortList){
+                            if($scope.addressshortList.length >= 5){
+                                $scope.showPagination = true;
+                            }
+                        }
+                        if($scope.addressshortList){
+                            $scope.TotalItems = response.data.content.Data.rec_count;
+                        }
+                    }
+                    else
+                    {
+                        $rootScope.ShowLoader = false;
+                        notify(false,response.data.content.Message);
+                    }
+                }
+                else
+                {
+                    $rootScope.ShowLoader = false;
+                    notify(false,"Failed to load");
+                }
+            },function(data){
+                $rootScope.ShowLoader = false;
+                notify(false,"Failed to load");
+            });
+        }
+
+        $scope.openMiniContacts = function(cont_code)
+        {
+            $uibModal.open({
+                templateUrl: "miniContacts.html",
+                controller: "miniContactsCtrl",
+                backdrop: 'static',
+                keyboard: false,
+                scope: $scope,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : cont_code
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+
+        $scope.callFunction = function(func,opt,data)          
+        {
+            $scope.dismissMenu();          
+            if(opt.Enable == true)
+            {
+                if(func == "edit")
+                {
+                    $scope.openContacts(data.code);
+                }
+                else if(func == "delete")
+                {
+                    $scope.deleteAddress(data.code);
+                }
+                else if(func == "contactmeno")
+                {
+                    $scope.addContactMemo(data.code,data.name);
+                }
+                else if(func == "contactdetails")
+                { 
+                    $scope.keyId = "1";
+                    $scope.addContactDetails(data.code,data.name,$scope.keyId);
+                }
+                else if(func == "contactBanks")
+                { 
+                    $scope.keyId = "2";
+                    $scope.openBankDetails(data.code,data.name,$scope.keyId);
+                }
+            }
+        }
+
+        $scope.tableRow = {};
+        $scope.tblArrMen=[];
+        $scope.toggleTableMenu = function(item,index)               
+        {
+            $scope.selectedtblRow = index;
+            $scope.tblArrMen.push(index);
+            if($scope.tblArrMen[0] == $scope.tblArrMen[1])
+            {
+                item.menutoggle = !item.menutoggle;
+                $scope.tableRow.menutoggle = true;
+                $scope.tblArrMen = [];
+            }
+            else if($scope.tblArrMen[1] == index)
+            {
+                item.menutoggle = !item.menutoggle;
+                $scope.tableRow.menutoggle = false;
+                $scope.tblArrMen = [];
+            }
+            else
+            {
+                item.menutoggle = !item.menutoggle;
+                $scope.tableRow.menutoggle = false;
+            }
+
+            $scope.tableRow = {};
+            $scope.tableRow = item;
+        }
+
+        $scope.toggleGridMenu = function(item,index)
+        {
+            $scope.tblArrMen.push(index);
+
+            if($scope.tblArrMen[0] == $scope.tblArrMen[1])
+            {
+                item.menugridtoggle = !item.menugridtoggle;
+                $scope.tableRow.menugridtoggle = true;
+                $scope.tblArrMen = [];
+            }
+            else if($scope.tblArrMen[1] == index)
+            {
+                item.menugridtoggle = !item.menugridtoggle;
+                $scope.tableRow.menugridtoggle = false;
+                $scope.tblArrMen = [];
+            }
+            else
+            {
+                item.menugridtoggle = !item.menugridtoggle;
+                $scope.tableRow.menugridtoggle = false;
+            }
+
+            $scope.tableRow = {};
+            $scope.tableRow = item; 
+        }
+
+        $scope.dismissMenu = function()
+        {
+            if ($scope.tableRow) {
+                $scope.tableRow.menutoggle = false;
+                $scope.tableRow.menugridtoggle = false;
+            }
+        }
+
+
+
+
+        $scope.menuOpt = [
+        { 
+            icon: 'fa fa-pencil', 
+            MenuName: 'Edit',    
+            MenuIcon: '', 
+            MoreMenu: '',    
+            Selected: '',   
+            PlanOfAction: 'edit',
+            Enable: $scope.editOpt,
+            Visible: $scope.editOpt,
+            MoreMenuDet: {},
+            class_menu : "mnsp-bg-hover-light",
+            id : "",
+            parentId :"",
+            tooltip : "Edit Record",
+            divider : true,
+        },
+        { 
+            icon: 'fa fa-trash', 
+            MenuName: 'Remove',    
+            MenuIcon: '', 
+            MoreMenu: '',    
+            Selected: '',   
+            PlanOfAction: 'delete',
+            Enable: $scope.delOpt,
+            Visible: $scope.delOpt,
+            MoreMenuDet: {},
+            class_menu : "mnsp-bg-hover-light",
+            id : "",
+            parentId :"",
+            tooltip : "Delete Record",
+            divider : false,
+        },
+        { 
+            icon: 'fa fa-info', 
+            MenuName: 'Contact Memo',    
+            MenuIcon: '', 
+            MoreMenu: '',    
+            Selected: '',   
+            PlanOfAction: 'contactmeno',
+            Enable: $scope.addOpt,
+            Visible: $scope.addOpt,
+            MoreMenuDet: {},
+            class_menu : "mnsp-bg-hover-light",
+            id : "",
+            parentId :"",
+            tooltip : "Contact Memo",
+            divider : false,
+        },
+        { 
+            icon: 'fa fa-info', 
+            MenuName: 'Contact Details',    
+            MenuIcon: '', 
+            MoreMenu: '',    
+            Selected: '',   
+            PlanOfAction: 'contactdetails',
+            Enable: $scope.addOpt,
+            Visible: $scope.addOpt,
+            MoreMenuDet: {},
+            class_menu : "mnsp-bg-hover-light",
+            id : "",
+            parentId :"",
+            tooltip : "Contact Details",
+            divider : false,
+        },
+        { 
+            icon: 'fa fa-info', 
+            MenuName: 'Contact Banks',    
+            MenuIcon: '', 
+            MoreMenu: '',    
+            Selected: '',   
+            PlanOfAction: 'contactBanks',
+            Enable: $scope.addOpt,
+            Visible: $scope.addOpt,
+            MoreMenuDet: {},
+            class_menu : "mnsp-bg-hover-light",
+            id : "",
+            parentId :"",
+            tooltip : "Contact Banks",
+            divider : false,
+        }
+        ]  
+
+
+        $scope.openContacts = function(code,addressname,addressCode)
+        {
+            $uibModal.open({
+                templateUrl: "contactsBook.html",
+                controller: "contactsBookCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code,
+                            addressname : addressname,
+                            addresscode : addressCode
+                        };
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.openLedgers = function()
+        {
+            $uibModal.open({
+                templateUrl: "ledgerModel.html",
+                controller: "ledgerModelCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.addAddressMemo = function(code,name)
+        {
+            $uibModal.open({
+                templateUrl: "addressBookMemo.html",
+                controller: "addressBookMemoCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            name : name,
+                            code : code
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.addAddressDetails = function(code,name,id)
+        {
+            $uibModal.open({
+                templateUrl: "addressBookDetails.html",
+                controller: "addressBookDetailsCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            name : name,
+                            code : code,
+                            id : id
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.addContactMemo = function(code,name)
+        {
+            $uibModal.open({
+                templateUrl: "contactBookMemo.html",
+                controller: "contactMemoCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            name : name,
+                            code : code
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.addContactDetails = function(code,name,id)
+        {
+            $uibModal.open({
+                templateUrl: "contactBookDetails.html",
+                controller: "contactBookDetailsCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            name : name,
+                            code : code,
+                            id : id
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.addAddressKeys = function()
+        {
+            $uibModal.open({
+                templateUrl: "addressBookkey.html",
+                controller: "addressBookkeyCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.addledgerTitle = function()
+        {
+            $uibModal.open({
+                templateUrl: "ledgerTitle.html",
+                controller: "ledgerTitleCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.openBankDetails = function(code,name,tid)
+        {
+            $uibModal.open({
+                templateUrl: "bankDetails.html",
+                controller: "bankDetailsctrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code,
+                            name : name,
+                            tid : tid
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.openCustomerTypes = function()
+        {
+            $uibModal.open({
+                templateUrl: "customerTypes.html",
+                controller: "customerTypesCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.viewFullDetails = function(code,name)
+        {
+            $uibModal.open({
+                templateUrl: "addressFullDetails.html",
+                controller: "addressFullDetailsCtrl",
+                backdrop: 'static',
+                windowClass: 'app-modal-window',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code,
+                            name : name
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+        $scope.openCompanyProfile = function(code)
+        {
+            $uibModal.open({
+                templateUrl: "companyProfile.html",
+                controller: "companyProfileCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.openMiniContacts = function(code)
+        {
+            $uibModal.open({
+                templateUrl: "miniContacts.html",
+                controller: "miniContactsCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.openTreeView = function(code)
+        {
+            $uibModal.open({
+                templateUrl: "treeView.html",
+                controller: "treeViewCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+                            code : code
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.openExportMdl = function(opt)
+        {
+            if(opt == "Export Ledgers")
+            {
+                $scope.type = "ledger";
+            }
+            else if(opt == "Export Addresses")
+            {
+                $scope.type = "addresses";
+            }
+            else if(opt == "Export Contacts")
+            {
+                $scope.type = "contacts";
+            }
+
+            $scope.pkey = "khaam";
+
+            $uibModal.open({
+                templateUrl: "exportMdl.html",
+                controller: "exportMdlCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'md',
+                resolve:{
+                    items: function() {
+                        return {
+                            type : $scope.type,
+                            pkey : $scope.pkey
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+
+        $scope.openBenificiaryMdl = function()
+        {
+            $uibModal.open({
+                templateUrl: "contactsBenificiaryMdl.html",
+                controller: "contactsBenificiaryMdlCtrl",
+                backdrop: 'static',
+                scope: $scope,
+                keyboard:false,
+                size:'lg',
+                resolve:{
+                    items: function() {
+                        return {
+
+                        };  
+                    }
+                }
+            }).result.catch(function(res) {
+                if (!(res === 'cancel' || res === 'escape key press')) {
+                }
+            });
+        }
+      
+      	$scope.openjd_mappermdl = function(code)
+            {       
+                $uibModal.open({
+                    templateUrl: "jobDescriptionModel.html",
+                    controller: "jd_mappersModelCtrl",
+                    backdrop: 'static',
+                    draggable: true,
+                    scope: $scope,
+                    size:'lg',
+                    resolve:{
+                        items: function() {
+                            return {
+                                code : code
+                            };
+                        }
+                    }
+                }).result.catch(function(res) {
+                    if (!(res === 'cancel' || res === 'escape key press')) {
+                    }
+                });
+            }
+    }]);
+</script>
+    <!-- UGT Premium Logic Injection -->
+    <script src="userguide/js/ugt.js" defer></script>
+</body>
+</html>

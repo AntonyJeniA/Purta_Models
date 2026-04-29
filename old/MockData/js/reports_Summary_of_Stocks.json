@@ -1,0 +1,120 @@
+{
+    "success": true,
+    "content": {
+        "Result": true,
+        "Message": "Loaded Successfully",
+        "Data": {
+            "list": [
+                {
+                    "code": "gFo6wn",
+                    "category": "Century Ply Exteria",
+                    "specification": "Box Section - 38mm x 38mm x 2mm Thick - 12' - Black Matt [B-01]",
+                    "product_name": "CPE - HPL Sheet - 1220mm x 2440mm - 6mm Thick - (Shade No. 3531)",
+                    "in_qty": 611,
+                    "out_qty": 159,
+                    "ttl_qty": 452
+                },
+                {
+                    "code": "2mEOjf",
+                    "category": "Century Ply Exteria",
+                    "specification": "",
+                    "product_name": "Century Ply Exteria - 1220mm x 2440mm - 6mm Thick - Shade No. 3743",
+                    "in_qty": 1,
+                    "out_qty": 0,
+                    "ttl_qty": 1
+                },
+                {
+                    "code": "UAat2L",
+                    "category": "Century Ply Exteria",
+                    "specification": "",
+                    "product_name": "CPE - HPL Sheet - 1220mm x 2440mm - 6mm Thick - (Shade No. 419)",
+                    "in_qty": 272.34,
+                    "out_qty": 16,
+                    "ttl_qty": 256.34
+                },
+                {
+                    "code": "6JJcSi",
+                    "category": "Century Ply Exteria",
+                    "specification": "",
+                    "product_name": "Century Ply Exteria - 1220mm x 2440mm - 6mm Thick - Shade No. 541",
+                    "in_qty": 1,
+                    "out_qty": 1,
+                    "ttl_qty": 0
+                },
+                {
+                    "code": "ABFsQf",
+                    "category": "Glass",
+                    "specification": "1Nos",
+                    "product_name": "Glass - 5mm Safali Blue  252mm x 1172mm",
+                    "in_qty": 5.5,
+                    "out_qty": 3,
+                    "ttl_qty": 2.5
+                },
+                {
+                    "code": "sJDRjR",
+                    "category": "Glass",
+                    "specification": "",
+                    "product_name": "Glass - 5mm Clear - Anhealed",
+                    "in_qty": 10.56,
+                    "out_qty": 0,
+                    "ttl_qty": 10.56
+                },
+                {
+                    "code": "UDrUGO",
+                    "category": "Glass",
+                    "specification": "",
+                    "product_name": "Glass - 8mm Clear 1710mm x 884mm - Anhealed",
+                    "in_qty": 500,
+                    "out_qty": 1,
+                    "ttl_qty": 499
+                },
+                {
+                    "code": "cB0uKo",
+                    "category": "Glass",
+                    "specification": "",
+                    "product_name": "Glass - Door - 12mm Clear Toughened - 1010mm x 2070mm",
+                    "in_qty": 0,
+                    "out_qty": 4,
+                    "ttl_qty": -4
+                },
+                {
+                    "code": "gMOMxS",
+                    "category": "Glass",
+                    "specification": "",
+                    "product_name": "Glass - Door - 12mm Clear Toughened - 1015mm x 1995mm",
+                    "in_qty": 0,
+                    "out_qty": 0,
+                    "ttl_qty": 0
+                },
+                {
+                    "code": "2sOxra",
+                    "category": "MS",
+                    "specification": "",
+                    "product_name": "MS - Square Pipe - 90mm x 90mm x 3mm (20')",
+                    "in_qty": 18575,
+                    "out_qty": 18576,
+                    "ttl_qty": -1
+                },
+                {
+                    "code": "627b81",
+                    "category": "Spares",
+                    "specification": "",
+                    "product_name": "WoodScrews - Aluminium CSK - 10x60 [P ID : C - 21]",
+                    "in_qty": 2,
+                    "out_qty": 54.81,
+                    "ttl_qty": -52.81
+                },
+                {
+                    "code": "orzlWB",
+                    "category": "Spares",
+                    "specification": "",
+                    "product_name": "Screws - Stainless Steel CSK - 6mm x19mm",
+                    "in_qty": 1,
+                    "out_qty": 320,
+                    "ttl_qty": -319
+                }
+            ]
+        },
+        "rec_count": "1150"
+    }
+}

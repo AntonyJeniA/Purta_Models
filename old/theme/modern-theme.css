@@ -1,0 +1,359 @@
+    /* === MODERN LIGHT THEME REFINEMENT === */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+    /* Container */
+    html, body {
+        background-color: #f4f5f7 !important; /* Ensured base background */
+        font-family: 'Inter', sans-serif !important;
+        color: #1f2937 !important;
+    }
+
+    .mnsp_sub_main_container {
+        background-color: #f4f5f7 !important; /* Force grey */
+        padding: 24px !important;
+        min-height: 100vh;
+    }
+
+    /* Remove default mnsp-bg-primary styles to match the crisp light theme */
+    .mnsp_sub_main_container .mnsp-bg-primary {
+        background-color: #f4f5f7 !important;
+        color: #1f2937 !important;
+    }
+
+    /* Header Title and Count Badge */
+    .mnsp_sub_main_container > .row:first-child b {
+        font-size: 1.25rem !important;
+        font-weight: 600 !important;
+        color: #111827 !important;
+        margin-right: 15px !important;
+    }
+    .mnsp_sub_main_container > .row:first-child > div > span:not(.dropdown) {
+        background-color: #e5e7eb !important;
+        color: #4b5563 !important;
+        padding: 4px 12px !important;
+        border-radius: 20px !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        border: none !important;
+    }
+
+    /* Action Buttons (Purple) Glass Effect */
+    .btn-glass {
+        background: rgba(90, 79, 207, 0.85) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        color: #ffffff !important;
+        font-weight: 500 !important;
+        padding: 8px 16px !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 12px rgba(90, 79, 207, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    .btn-glass:hover, .btn-glass.active {
+        background: rgba(90, 79, 207, 0.95) !important;
+        box-shadow: 0 6px 16px rgba(90, 79, 207, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+    .btn-glass i {
+        color: #ffffff !important;
+    }
+
+    /* Filters Dropdown Button */
+    [uib-dropdown-toggle].btn-glass {
+        background: rgba(255, 255, 255, 0.6) !important;
+        color: #4b5563 !important;
+        border: 1px solid rgba(209, 213, 219, 0.5) !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    }
+    [uib-dropdown-toggle].btn-glass:hover {
+        background: rgba(255, 255, 255, 0.95) !important;
+        color: #1f2937 !important;
+    }
+
+    /* Generic Outline Buttons (Light Glass Effect) */
+    .btn-outline-light {
+        background: rgba(255, 255, 255, 0.6) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(209, 213, 219, 0.5) !important;
+        color: #4b5563 !important;
+        border-radius: 8px !important;
+        font-weight: 500 !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    .btn-outline-light:hover {
+        background: rgba(255, 255, 255, 0.95) !important;
+        color: #111827 !important;
+        border-color: rgba(209, 213, 219, 0.8) !important;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+        transform: translateY(-1px);
+    }
+
+    /* Search Dropdown / Other Inputs Container */
+    .mnsp-border-primary {
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+        border-radius: 8px !important;
+        padding: 10px !important;
+        margin-top: 10px !important;
+        margin-bottom: 10px !important;
+    }
+
+    @keyframes gentle-shake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-3px);
+        }
+
+        75% {
+            transform: translateX(3px);
+        }
+    }
+
+    .card-shake {
+        animation: gentle-shake 3s ease-in-out infinite;
+    }
+
+    .card-shake:hover {
+        animation: none;
+    }
+
+    /* === END STYLES === */
+
+    /* Input Forms */
+    .form-control, .input-group-text, select.form-control {
+        border-radius: 6px !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        font-size: 0.875rem !important;
+        background-color: #ffffff !important;
+        color: #4b5563 !important;
+    }
+    .form-control:focus {
+        border-color: #5a4fcf !important;
+        box-shadow: 0 0 0 2px rgba(90, 79, 207, 0.2) !important;
+    }
+    /* Small reset for appended icons */
+    .input-group-text {
+        background-color: #f9fafb !important;
+        color: #6b7280 !important;
+    }
+
+    /* Custom Wrappers for Angular uib-pagination overrides */
+    .custom-pagination-wrapper {
+        display: inline-flex;
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 6px !important;
+        padding: 2px !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .custom-pagination-wrapper .pagination {
+        margin: 0 !important;
+    }
+    .custom-pagination-wrapper .pagination > li > a, .custom-pagination-wrapper .pagination > li > span {
+        background-color: transparent !important;
+        color: #4b5563 !important;
+        border: none !important;
+        margin: 0 1px !important;
+        border-radius: 4px !important;
+        padding: 4px 10px !important;
+        font-weight: 500 !important;
+        font-size: 0.85rem !important;
+        text-decoration: none !important;
+    }
+    .custom-pagination-wrapper .pagination > li.active > a {
+        background-color: #5a4fcf !important;
+        color: #ffffff !important;
+        border: none !important;
+    }
+    .custom-pagination-wrapper .pagination > li > a:hover {
+        background-color: #f9fafb !important;
+    }
+
+    .bottom-pagination-wrapper {
+        display: inline-flex;
+    }
+    .bottom-pagination-wrapper .pagination {
+        margin: 0 !important;
+    }
+    .bottom-pagination-wrapper .pagination > li > a, .bottom-pagination-wrapper .pagination > li > span {
+        background-color: transparent !important;
+        color: #6b7280 !important;
+        border: none !important;
+        margin: 0 2px !important;
+        padding: 4px 10px !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        text-decoration: none !important;
+    }
+    .bottom-pagination-wrapper .pagination > li.active > a {
+        background-color: #5a4fcf !important;
+        color: #ffffff !important;
+        border-radius: 4px !important;
+    }
+    .bottom-pagination-wrapper .pagination > li > a:hover {
+        background-color: #f3f4f6 !important;
+    }
+
+    /* Main Table Card Settings */
+    .mnsp-table-wrapper-card {
+        background-color: #ffffff !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
+        border: 1px solid #e5e7eb !important;
+        padding: 0 !important;
+        margin-top: 0.5rem !important;
+        margin-bottom: 0 !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        height: calc(100vh - 210px) !important;
+    }
+    #table_divHt {
+        background-color: #ffffff !important;
+        flex-grow: 1 !important;
+        overflow-y: auto !important;
+        overflow-x: auto !important;
+    }
+
+    .table {
+        margin-bottom: 0 !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+    }
+
+    /* Table Headers */
+    .mnsp-table-wrapper-card table > thead > tr > th, .tableFixHead th {
+        background-color: #f1f5f9 !important;
+        color: #475569 !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        border-bottom: 2px solid #e2e8f0 !important;
+        border-top: none !important;
+        padding: 14px 16px !important;
+        white-space: nowrap !important;
+    }
+    .mnsp-table-wrapper-card table > thead > tr > th a, .tableFixHead th a, 
+    .mnsp-table-wrapper-card table > thead > tr > th a > span > i, .tableFixHead th a > span > i {
+        color: #475569 !important;
+        text-decoration: none !important;
+    }
+    .tableSearch {
+        display: none !important;
+    }
+    .table > thead > tr > th > br {
+        display: none !important;
+    }
+
+    /* Table Body Rows */
+    .table > tbody > tr > td {
+        padding: 10px 16px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+        border-top: none !important;
+        font-size: 0.875rem !important;
+        color: #1f2937 !important;
+    }
+    .table > tbody > tr:hover {
+        background-color: #f9fafb !important;
+    }
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #ffffff !important;
+    }
+    .table-striped tbody tr:nth-of-type(even) {
+        background-color: #fafafa !important;
+    }
+
+    /* Action / View button in table */
+    .mnsp-table-options-btn {
+        background-color: #f9fafb !important;
+        color: #4b5563 !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 6px !important;
+        padding: 6px 10px !important;
+        font-size: 0.875rem !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mnsp-table-options-btn:hover {
+        background-color: #e5e7eb !important;
+    }
+
+    @media only screen and (min-width: 780px) {
+        .mnsp-tbl-view {
+            display: block;
+        }
+
+        .mnsp-responsive-view {
+            display: none;
+        }
+    }
+
+    @media only screen and (max-width: 779px) {
+        .mnsp-tbl-view {
+            display: none;
+        }
+
+        .mnsp-responsive-view {
+            display: block;
+        }
+
+        .mnsp_sub_main_container {
+            margin-top: 20px !important;
+        }
+
+    }
+
+    .mnsp_context__divider {
+        border-bottom: 1px solid #eeeeee;
+        margin: 10px 0;
+    }
+
+    .filterDiv {
+        left: 3px;
+        top: 26px;
+        height: 230px;
+        overflow: auto;
+        resize: vertical;
+    }
+
+    .ulliscroll {
+        overflow: auto;
+        height: 130px;
+    }
+
+    .tableExtend {
+        resize: vertical;
+        height: 300px;
+    }
+
+    #table_divHt {
+        overflow-y: auto;
+        padding: 0;
+    }
+
+    .tableFixHead th {
+        position: sticky;
+        top: 0;
+        overflow: hidden;
+        z-index: 51;
+    }
+
+    #mainSideContainer,
+    #mainDataContainer {
+        transition: 0.4s;
+    }
